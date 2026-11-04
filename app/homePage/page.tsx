@@ -13,14 +13,9 @@ import { Services } from "@/components/HomePage/Services/Services";
 import { UserSession } from "@/components/HomePage/UserSession";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { redirect } from "next/navigation";
-import { decodeToken } from "@/actions/authActions";
 import { getAccessToken } from "@/actions/callApi";
 import { getQueryClient } from "@/lib/get-query-client";
-import {
-  UserServicesError,
-  userServicesQueryKey,
-  userServicesQueryOptions,
-} from "@/lib/user-services-query";
+import { userServicesQueryKey } from "@/hooks/useUserServices";
 
 /**
  * رندر صفحه خانه.
@@ -32,17 +27,7 @@ export default async function Home() {
   if (!token) redirect("/login");
 
   const queryClient = getQueryClient();
-  await queryClient.prefetchQuery({
-    ...userServicesQueryOptions(),
-    // Server rendering is read-only. A client-invoked action refreshes cookies.
-    queryFn: async () => {
-      const result = await decodeToken(token);
-      if (!result.ok) {
-        throw new UserServicesError(result.message, result.reason);
-      }
-      return result.data;
-    },
-  });
+
   const forceValidation =
     queryClient.getQueryState(userServicesQueryKey)?.status !== "success";
 

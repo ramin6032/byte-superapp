@@ -1,5 +1,9 @@
 import { cookies } from "next/headers";
 
+const BASE_URL = process.env.CRM_API_URL || "";
+
+const PUBLIC_SIGNAL_TIMEOUT = 15_000;
+
 /**
  * پاسخ استاندارد API سیترا.
  */
@@ -24,11 +28,60 @@ export type ServerActionResponse<T = unknown> =
     }
   | { ok: false; message: string };
 
-const BASE_URL = process.env.CRM_API_URL || "";
+export function errorMessage(statusCode: number): string {
+  switch (statusCode) {
+    case 400:
+      return "درخواست نامعتبر است. لطفاً اطلاعات واردشده را بررسی کنید.";
+    case 401:
+      return "درخواست شما معتبر نیست.";
+    case 403:
+      return "شما مجوز دسترسی به این بخش را ندارید.";
+    case 404:
+      return "اطلاعات یا صفحه موردنظر یافت نشد.";
+    case 405:
+      return "روش ارسال درخواست مجاز نیست.";
+    case 408:
+      return "زمان انتظار برای دریافت پاسخ به پایان رسید.";
+    case 409:
+      return "این درخواست با وضعیت فعلی اطلاعات مغایرت دارد.";
+    case 410:
+      return "اطلاعات موردنظر دیگر در دسترس نیست.";
+    case 413:
+      return "حجم اطلاعات ارسالی بیش از حد مجاز است.";
+    case 415:
+      return "فرمت اطلاعات ارسالی پشتیبانی نمی‌شود.";
+    case 422:
+      return "اطلاعات ارسال‌شده قابل پردازش نیست.";
+    case 429:
+      return "تعداد درخواست‌های شما بیش از حد مجاز است. لطفاً کمی بعد تلاش کنید.";
+    case 500:
+      return "خطایی در سرور رخ داده است. لطفاً بعداً تلاش کنید.";
+    case 501:
+      return "این قابلیت هنوز در دسترس نیست.";
+    case 502:
+      return "ارتباط با سرور مقصد با مشکل مواجه شده است.";
+    case 503:
+      return "سرویس موقتاً در دسترس نیست. لطفاً بعداً تلاش کنید.";
+    case 504:
+      return "سرور مقصد در زمان مقرر پاسخ نداد.";
+    default:
+      return "خطای ناشناخته";
+  }
+}
+
+/**
+ * بررسی خطاهای مربوط به ارتباط شبکه
+ */
+export function isFetchError(error: unknown): boolean {
+  return (
+    error instanceof TypeError &&
+    error.message.toLowerCase().includes("fetch failed")
+  );
+}
 
 export class CrmApiError extends Error {
   constructor(public readonly status: number) {
-    super(`خطای سرور: ${status}`);
+    super(errorMessage(status));
     this.name = "CrmApiError";
   }
 }
@@ -55,6 +108,8 @@ export type ApiOptions = {
   Senddatatype?: string;
 
   signal?: AbortSignal;
+
+  timeout?: number;
 };
 
 /**
@@ -77,6 +132,7 @@ export async function callCrmApiWithCookies<T = unknown>(
   operation: string,
   payload?: Record<string, unknown>,
   options?: ApiOptions,
+  hasRetried = false,
 ): Promise<{ data: CrmApiResponse<T>; setCookies: string[] }> {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("access-token")?.value;
@@ -103,15 +159,99 @@ export async function callCrmApiWithCookies<T = unknown>(
     body.data = payload;
   }
 
+  const timeoutSignal = AbortSignal.timeout(
+    options?.timeout ?? PUBLIC_SIGNAL_TIMEOUT,
+  );
+
+  const signal = options?.signal
+    ? AbortSignal.any([options.signal, timeoutSignal])
+    : timeoutSignal;
+
   const response = await fetch(BASE_URL, {
     method: "POST",
     headers,
     body: JSON.stringify(body),
     cache: "no-store",
-    signal: options?.signal,
+    signal,
   });
 
-  console.log("response", response);
+  // On 403, attempt to refresh the access token once and retry the request.
+  if (response.status === 403 && !hasRetried && operation !== "refreshToken") {
+    const refreshCookie = cookieStore.get("refreshToken")?.value;
+    if (accessToken && refreshCookie) {
+      try {
+        const refreshResponse = await fetch(BASE_URL, {
+          method: "POST",
+          headers: {
+            Senddatatype: "nohash",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+            Cookie: `refreshToken=${encodeURIComponent(refreshCookie)}`,
+          },
+          body: JSON.stringify({ operation: "refreshToken" }),
+          cache: "no-store",
+          signal: options?.signal,
+        });
+
+        if (refreshResponse.ok) {
+          const refreshData = (await refreshResponse.json()) as CrmApiResponse<{
+            token?: string;
+          }>;
+
+          if (refreshData.result === 1 && refreshData.response?.token) {
+            const newToken = refreshData.response.token;
+            cookieStore.set("access-token", newToken, {
+              httpOnly: true,
+              secure: process.env.NODE_ENV === "production",
+              sameSite: "lax",
+              path: "/",
+            });
+
+            const refreshSetCookies = refreshResponse.headers.getSetCookie();
+            if (
+              refreshSetCookies.some((cookie) => /^refreshToken=/i.test(cookie))
+            ) {
+              // Persist rotated refresh token if provided
+              const refreshCookieStr = refreshSetCookies.find((cookie) =>
+                /^refreshToken=/i.test(cookie),
+              );
+              if (refreshCookieStr) {
+                const segments = refreshCookieStr.split(";");
+                const value = segments[0].slice(segments[0].indexOf("=") + 1);
+                const isSecure = segments.some(
+                  (s) => s.trim().toLowerCase() === "secure",
+                );
+                const isHttpOnly = segments.some(
+                  (s) => s.trim().toLowerCase() === "httponly",
+                );
+                cookieStore.set("refreshToken", value, {
+                  httpOnly: isHttpOnly,
+                  secure: isSecure,
+                  sameSite: "lax",
+                  path: "/",
+                });
+              }
+            }
+
+            // Retry original request with new token
+            return callCrmApiWithCookies<T>(
+              operation,
+              payload,
+              {
+                ...options,
+                authorization: `Bearer ${newToken}`,
+              },
+              true,
+            );
+          }
+        }
+      } catch {
+        // Refresh failed; clear session cookies so proxy redirects to login.
+        cookieStore.delete("access-token");
+        cookieStore.delete("refreshToken");
+      }
+    }
+  }
 
   if (!response.ok) {
     throw new CrmApiError(response.status);

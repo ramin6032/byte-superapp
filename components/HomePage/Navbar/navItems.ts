@@ -13,7 +13,7 @@ export type NavItem = {
   badge?: string | number;
 };
 
-export const NAV_ITEMS: NavItem[] = [
+export const SUPERAPP_NAV_ITEMS: NavItem[] = [
   {
     id: "club",
     label: "باشگاه",
@@ -44,5 +44,33 @@ export const NAV_ITEMS: NavItem[] = [
     label: "تراکنش‌ها",
     icon: Wallet,
     route: "/transactions",
+  },
+];
+
+export const DASHBOARD_NAV_ITEMS: NavItem[] = [
+  {
+    id: "club",
+    label: "باشگاه",
+    icon: ChessQueen,
+    route: "/club",
+  },
+  {
+    id: "report",
+    label: "گزارشات",
+    icon: User,
+    route: "/profile",
+  },
+  {
+    id: "operation",
+    label: "عملیات",
+    icon: HomeIcon,
+    route: "/homePage",
+    isActive: true,
+  },
+  {
+    id: "home",
+    label: "صفحه اصلی",
+    icon: Smartphone,
+    route: "/subscriptions",
   },
 ];

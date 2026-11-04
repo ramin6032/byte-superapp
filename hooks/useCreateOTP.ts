@@ -8,37 +8,15 @@
  */
 import { useMutation } from "@tanstack/react-query";
 import { createOTP } from "@/actions/authActions";
-import { ServerActionResponse } from "@/actions/callApi";
 
-export type UseCreateOTPReturn = {
-  sendOTP: (cellPhone: string) => Promise<ServerActionResponse>;
-  isPending: boolean;
-  isError: boolean;
-  error: string | null;
-  reset: () => void;
-};
-
-export function useCreateOTP(): UseCreateOTPReturn {
+export function useCreateOTP() {
   const mutation = useMutation({
+    mutationKey: ["createOTP"],
     mutationFn: (cellPhone: string) => createOTP(cellPhone),
   });
 
-  const sendOTP = async (cellPhone: string): Promise<ServerActionResponse> => {
-    const result = await mutation.mutateAsync(cellPhone);
-    return result;
-  };
-
   return {
-    sendOTP,
-    isPending: mutation.isPending,
-    isError: mutation.isError,
-    error: mutation.error
-      ? mutation.error instanceof Error
-        ? mutation.error.message
-        : String(mutation.error)
-      : !mutation.data?.ok && mutation.data?.message
-        ? mutation.data.message
-        : null,
-    reset: mutation.reset,
+    sendOTP: mutation.mutateAsync,
+    ...mutation,
   };
 }

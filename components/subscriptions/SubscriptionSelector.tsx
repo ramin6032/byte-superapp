@@ -15,7 +15,9 @@
 import { ChevronLeft, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useUserServicesStore } from "@/stores/useUserServicesStore";
 import { CompanyServicesModal } from "./CompanyServicesModal";
+import { groupDefs } from "./companyGroups";
 
 /**
  * مدل اشتراک منفرد.
@@ -42,24 +44,27 @@ type SubscriptionGroup = {
 };
 
 export function SubscriptionSelector({
-  groups,
   selectedId,
   onSelect,
   onRegisterNew,
 }: {
-  groups: SubscriptionGroup[];
   selectedId?: string;
   onSelect?: (subscription: Subscription) => void;
   onRegisterNew?: () => void;
 }) {
   const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const setActiveService = useUserServicesStore(
+    (state) => state.setActiveService,
+  );
 
   const handleSelect = (sub: Subscription) => {
+    const service = storeServices.find((s) => s.intUserID === sub.id);
+    if (service) setActiveService(service);
     if (onSelect) {
       onSelect(sub);
     } else {
-      router.push(`/subscription/${sub.id}/dashboard`);
+      router.push(`/subscriptions/${sub.username}`);
     }
   };
 
@@ -71,13 +76,26 @@ export function SubscriptionSelector({
     }
   };
 
-  const hasGroups = groups.length > 0;
+  const storeServices = useUserServicesStore((state) => state.userServices);
+
+  const derivedGroups: SubscriptionGroup[] = groupDefs.map((g) => ({
+    id: g.id,
+    label: g.label,
+    subscriptions: storeServices
+      .filter((s) => s.serviceType === g.id)
+      .map((s) => ({
+        id: s.intUserID,
+        username: s.username,
+        label: s.serviceType,
+      })),
+  }));
+  const hasGroups = derivedGroups.some((g) => g.subscriptions.length > 0);
 
   return (
     <section className="bg-white rounded-3xl shadow-[0px_4px_12px_0px_rgba(175,186,205,0.37)] p-4 space-y-2">
       {hasGroups ? (
         <div className="space-y-3">
-          {groups.map((group) => (
+          {derivedGroups.map((group) => (
             <SubscriptionGroup
               key={group.id}
               group={group}
@@ -119,23 +137,26 @@ function SubscriptionGroup({
   selectedId?: string;
   onSelect: (subscription: Subscription) => void;
 }) {
-  return (
-    <div className="space-y-1.5">
-      <h3 className="text-[#081D5D] text-[13px] font-bold text-right">
-        {group.label}
-      </h3>
-      <div className="space-y-1">
-        {group.subscriptions.map((sub) => (
-          <SubscriptionItem
-            key={sub.id}
-            subscription={sub}
-            selected={sub.id === selectedId}
-            onClick={() => onSelect(sub)}
-          />
-        ))}
+  if (group.subscriptions.length)
+    return (
+      <div className="space-y-1.5">
+        <h3 className="text-[#081D5D] text-[13px] font-bold text-right">
+          {group.label}
+        </h3>
+        <div className="space-y-1">
+          {group.subscriptions.map((sub) => (
+            <SubscriptionItem
+              key={sub.id}
+              subscription={sub}
+              selected={sub.id === selectedId}
+              onClick={() => onSelect(sub)}
+            />
+          ))}
+        </div>
       </div>
-    </div>
-  );
+    );
+
+  return;
 }
 
 function SubscriptionItem({
@@ -155,8 +176,8 @@ function SubscriptionItem({
       onClick={onClick}
       className={
         isSelected
-          ? "w-full flex items-center justify-between p-3 rounded-[18px] bg-[#0C6FFF]/10 border border-[#0C6FFF] text-right transition-colors"
-          : "w-full flex items-center justify-between p-3 rounded-[18px] bg-[#F3F6FE] hover:bg-[#F3F6FE]/70 text-right transition-colors"
+          ? "w-full flex items-center justify-between p-3 py-5 rounded-[18px] bg-[#0C6FFF]/10 border border-[#0C6FFF] text-right transition-colors"
+          : "w-full flex items-center justify-between p-3 py-5 rounded-[18px] bg-[#F3F6FE] hover:bg-[#F3F6FE]/70 text-right transition-colors"
       }
     >
       <div className="flex flex-col items-end text-right">
@@ -168,15 +189,6 @@ function SubscriptionItem({
           }
         >
           {subscription.username}
-        </span>
-        <span
-          className={
-            isSelected
-              ? "text-[#0C6FFF] text-[11px] font-light"
-              : "text-[#52759F] text-[11px] font-light"
-          }
-        >
-          {subscription.label}
         </span>
       </div>
       <ChevronLeft

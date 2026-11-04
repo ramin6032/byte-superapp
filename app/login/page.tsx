@@ -16,12 +16,10 @@ import type { Rule } from "antd/es/form";
 import { Lock, Phone, Send, WifiOff } from "lucide-react";
 import { useCreateOTP } from "@/hooks/useCreateOTP";
 import { useValidateOTP } from "@/hooks/useValidateOTP";
-import { useRefreshToken } from "@/hooks/useRefreshToken";
-import { useDecodeToken } from "@/hooks/useDecodeToken";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { userServicesQueryKey } from "@/lib/user-services-query";
 import { useUserServicesStore } from "@/stores/useUserServicesStore";
+import { userServicesQueryKey } from "@/hooks/useUserServices";
 
 /**
  * حالت فعلی فرم ورود.
@@ -106,40 +104,6 @@ const inputSharedProps = {
 };
 
 /**
- * ذخیره توکن در کوکی مرورگر.
- *
- * @param token - توکن دسترسی
- * @param days - تعداد روز تا انقضا (پیش‌فرض ۷ روز)
- */
-function setAuthCookie(token: string, days = 7) {
-  if (typeof document === "undefined") return;
-  const expires = new Date(
-    Date.now() + days * 24 * 60 * 60 * 1000,
-  ).toUTCString();
-  document.cookie = `byte_token=${token}; path=/; expires=${expires}; SameSite=Lax`;
-}
-
-/**
- * خواندن توکن از کوکی مرورگر.
- *
- * @returns توکن ذخیره شده یا رشته خالی
- */
-function getAuthCookie(): string {
-  if (typeof document === "undefined") return "";
-  const match = document.cookie.match(/(?:^|; )byte_token=([^;]*)/);
-  return match ? match[1] : "";
-}
-
-/**
- * حذف توکن از کوکی مرورگر.
- */
-function removeAuthCookie() {
-  if (typeof document === "undefined") return;
-  document.cookie =
-    "byte_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-}
-
-/**
  * رندر صفحه ورود.
  *
  * بسته به `mode` فرم رمز عبور یا جریان دو مرحله‌ای OTP را نمایش می‌دهد و در صورت
@@ -176,24 +140,8 @@ export default function LoginPage() {
     verifyOTP,
     isPending: isVerifyingOtp,
     error: verifyError,
-    data: verifyData,
     reset: resetVerify,
   } = useValidateOTP();
-
-  const {
-    refresh: refreshToken,
-    isPending: isRefreshing,
-    error: refreshError,
-    reset: resetRefresh,
-  } = useRefreshToken();
-
-  const {
-    decode: decodeToken,
-    isPending: isDecoding,
-    error: decodeError,
-    data: decodeData,
-    reset: resetDecode,
-  } = useDecodeToken();
 
   useEffect(() => {
     const update = () => setIsOnline(navigator.onLine);
@@ -220,10 +168,8 @@ export default function LoginPage() {
       setOtpMobile("");
       resetOTP();
       resetVerify();
-      resetRefresh();
-      resetDecode();
     },
-    [resetOTP, resetVerify, resetRefresh, resetDecode],
+    [resetOTP, resetVerify],
   );
 
   const handleSendCode = useCallback(
@@ -239,7 +185,10 @@ export default function LoginPage() {
 
   const handleVerifyCode = useCallback(
     async (values: CodeFormValues) => {
-      const result = await verifyOTP(otpMobile, values.code);
+      const result = await verifyOTP({
+        cellPhone: otpMobile,
+        secret: values.code,
+      });
       if (result?.ok) {
         router.replace("/homePage");
       }
@@ -294,13 +243,11 @@ export default function LoginPage() {
             />
           )}
 
-          {otpError && <Alert type="error" showIcon title={otpError} />}
+          {otpError && <Alert type="error" showIcon title={otpError.message} />}
 
-          {verifyError && <Alert type="error" showIcon title={verifyError} />}
-
-          {refreshError && <Alert type="error" showIcon title={refreshError} />}
-
-          {decodeError && <Alert type="error" showIcon title={decodeError} />}
+          {verifyError && (
+            <Alert type="error" showIcon title={verifyError.message} />
+          )}
         </div>
 
         <div className={` p-1 mb-3`}>

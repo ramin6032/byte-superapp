@@ -5,31 +5,14 @@
  *
  * @returns صفحه اشتراک‌ها
  */
+import { getAccessToken } from "@/actions/callApi";
 import { Header } from "@/components/Header/Header";
+import { UserSession } from "@/components/HomePage/UserSession";
 import { SubscriptionSelector } from "@/components/subscriptions/SubscriptionSelector";
-import data from "@/components/subscriptions/subscriptionsData.json";
-
-/**
- * شکل داده‌های JSON اشتراک‌ها.
- */
-type SubscriptionsData = {
-  /** گروه‌های اشتراک */
-  groups: {
-    /** شناسه گروه */
-    id: string;
-    /** برچسب گروه */
-    label: string;
-    /** لیست اشتراک‌های گروه */
-    subscriptions: {
-      /** شناسه اشتراک */
-      id: string;
-      /** نام کاربری */
-      username: string;
-      /** برچسب نمایشی */
-      label: string;
-    }[];
-  }[];
-};
+import { userServicesQueryKey } from "@/hooks/useUserServices";
+import { getQueryClient } from "@/lib/get-query-client";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { redirect } from "next/navigation";
 
 /**
  * رندر صفحه اشتراک‌ها.
@@ -38,17 +21,23 @@ type SubscriptionsData = {
  *
  * @returns المان صفحه شامل هدر بازگشت و انتخاب‌کننده اشتراک
  */
-export default function AdslPage() {
-  const { groups } = data as SubscriptionsData;
-  const allSubscriptions = groups.flatMap((g) => g.subscriptions);
+export default async function AdslPage() {
+  const token = await getAccessToken();
+  if (!token) redirect("/login");
 
+  const queryClient = getQueryClient();
+
+  const forceValidation =
+    queryClient.getQueryState(userServicesQueryKey)?.status !== "success";
   return (
-    <main className="flex flex-col gap-3">
-      <Header title="اشتراک های من" />
-      <SubscriptionSelector
-        groups={groups}
-        selectedId={allSubscriptions[0].id}
-      />
-    </main>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <UserSession forceValidation={forceValidation}>
+        <Header title="اشتراک های من" />
+
+        <main className="w-full flex-1 mx-auto  p-2 space-y-4 overflow-y-auto overflow-x-hidden">
+          <SubscriptionSelector />
+        </main>
+      </UserSession>
+    </HydrationBoundary>
   );
 }

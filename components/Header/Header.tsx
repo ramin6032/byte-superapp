@@ -1,5 +1,6 @@
 "use client";
 
+import { useActiveDiscountCode } from "@/hooks/useActiveDiscountCode";
 /**
  * هدر مقدمه با دکمه بازگشت.
  *
@@ -13,7 +14,7 @@ import { useRouter } from "next/navigation";
 
 export function Header({ title }: { title: string }) {
   const router = useRouter();
-
+  useActiveDiscountCode("1252154");
   return (
     <header className="w-full mx-auto pt-1">
       <div className="bg-white rounded-[12px] shadow px-4 py-2 flex flex-row-reverse items-center justify-between">

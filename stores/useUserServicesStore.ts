@@ -1,14 +1,16 @@
 "use client";
 
 import { create } from "zustand";
-import type { DecodeTokenResponse } from "@/actions/authActions";
+import type { DecodeTokenUserService } from "@/actions/authActions";
 import { devtools } from "zustand/middleware";
 
-export type UserService = DecodeTokenResponse;
+export type UserService = DecodeTokenUserService;
 
 type UserServicesState = {
   userServices: UserService[];
+  activeService: UserService | null;
   setUserServices: (userServices: UserService[]) => void;
+  setActiveService: (service: UserService | null) => void;
   clearUserServices: () => void;
 };
 
@@ -16,10 +18,13 @@ export const useUserServicesStore = create<UserServicesState>()(
   devtools(
     (set) => ({
       userServices: [],
+      activeService: null,
       setUserServices: (userServices) =>
         set({ userServices }, false, "userServices/set"),
+      setActiveService: (service) =>
+        set({ activeService: service }, false, "userServices/setActive"),
       clearUserServices: () =>
-        set({ userServices: [] }, false, "userServices/clear"),
+        set({ userServices: [], activeService: null }, false, "userServices/clear"),
     }),
     {
       name: "UserServicesStore",

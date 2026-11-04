@@ -1,14 +1,18 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import {
   CrmApiError,
+  CrmApiResponse,
   callCrmApi,
   callCrmApiWithCookies,
   callValidateOtpApi,
   getAccessToken,
+  isFetchError,
   type ServerActionResponse,
 } from "./callApi";
+import { errorLog } from "./errorLog";
 
 /**
  * createOTP / validateOTP / refreshToken / decodeToken
@@ -17,7 +21,7 @@ import {
 /**
  * پاسخ درخواست دیکد کردن توکن
  */
-export type DecodeTokenResponse = {
+export type DecodeTokenUserService = {
   intUserID: string;
   username: string;
   serviceType: string;
@@ -58,17 +62,19 @@ export async function createOTP(
       message: api.message || "خطا در ایجاد کد یکبار مصرف.",
     };
   } catch (error) {
-    if (error instanceof Error && error.message.includes("fetch failed")) {
-      return {
-        ok: false,
-        message: "خطای ارتباط با سرور. اینترنت خود را چک کنید",
-      };
-    }
-    return {
-      ok: false,
-      message:
-        error instanceof Error ? error.message : "خطا در ارتباط با سرور.",
-    };
+    await errorLog({
+      message: error instanceof Error ? error.message : String(error),
+      source: "authActions.createOTP",
+      stack: error instanceof Error ? error.stack : undefined,
+      extra: { cellPhone },
+    });
+
+    if (isFetchError(error))
+      throw new Error(
+        "ارتباط با سرور پشتیبان برقرار نشد. لطفاً مجدداً تلاش کنید.",
+      );
+
+    throw new Error("ایجاد کد یکبار مصرف با شکست مواجه شد.");
   }
 }
 
@@ -193,17 +199,23 @@ export async function validateOTP({
       data: api.response,
     };
   } catch (error) {
-    return {
-      ok: false,
-      message:
-        error instanceof Error ? error.message : "خطا در ارتباط با سرور.",
-    };
+    await errorLog({
+      message: error instanceof Error ? error.message : String(error),
+      source: "authActions.validateOTP",
+      stack: error instanceof Error ? error.stack : undefined,
+      extra: { cellPhone, secret },
+    });
+
+    if (isFetchError(error))
+      throw new Error(
+        "ارتباط با سرور پشتیبان برقرار نشد. لطفاً مجدداً تلاش کنید.",
+      );
+
+    throw new Error("اعتبار سنجی کد یکبار مصرف با شکست مواجه شد.");
   }
 }
 
 /**
- * رفرش توکن دسترسی با استفاده از توکن فعلی.
- *
  * @param token - توکن دسترسی فعلی
  * @returns نتیجه رفرش توکن (حاوی توکن جدید در صورت موفقیت)
  */
@@ -260,27 +272,29 @@ export async function refreshToken(
       message: api.message || "خطا در رفرش توکن.",
     };
   } catch (error) {
-    return {
-      ok: false,
-      reason:
-        error instanceof CrmApiError && [401, 403].includes(error.status)
-          ? "unauthorized"
-          : "unavailable",
-      message:
-        error instanceof Error ? error.message : "خطا در ارتباط با سرور.",
-    };
+    await errorLog({
+      message: error instanceof Error ? error.message : String(error),
+      source: "authActions.refreshToken",
+      stack: error instanceof Error ? error.stack : undefined,
+      extra: { token },
+    });
+
+    if (isFetchError(error))
+      throw new Error(
+        "ارتباط با سرور پشتیبان برقرار نشد. لطفاً مجدداً تلاش کنید.",
+      );
+
+    throw new Error("نوسازی توکن با شکست مواجه شد.");
   }
 }
 
 /**
- * دیکد کردن توکن برای دریافت اطلاعات کاربر.
- *
  * @param token - توکن دسترسی
  * @returns نتیجه دیکد توکن (حاوی اطلاعات کاربر در صورت موفقیت)
  */
 export async function decodeToken(
   token: string,
-): Promise<AuthActionResponse<DecodeTokenResponse[]>> {
+): Promise<AuthActionResponse<DecodeTokenUserService[]>> {
   try {
     if (!token || !/^[\x21-\x7e]+$/.test(token)) {
       return {
@@ -290,7 +304,9 @@ export async function decodeToken(
       };
     }
 
-    const api = await callCrmApi<DecodeTokenResponse[]>(
+    const api: Omit<CrmApiResponse, "result" | "message"> & {
+      response: { result: number; message: { data: DecodeTokenUserService[] } };
+    } = await callCrmApi(
       "decodeToken",
       { token },
       {
@@ -299,26 +315,30 @@ export async function decodeToken(
       },
     );
 
-    console.log("api", api);
-
-    if (typeof api?.result !== "number") {
+    if (typeof api.response.result !== "number") {
       throw new Error("پاسخ سرور برای اعتبارسنجی توکن معتبر نیست.");
     }
 
-    ///TODO: edit this line and remove response
-    if (api.result === 1) {
-      if (!Array.isArray(api.response)) {
+    if (api.response.result === 1) {
+      if (!Array.isArray(api.response.message.data)) {
         throw new Error("اطلاعات کاربر از سرور دریافت نشد.");
       }
-      return { ok: true, data: api.response };
+      return { ok: true, data: api.response.message.data };
     }
 
     return {
       ok: false,
       reason: "unauthorized",
-      message: api.message || "خطا در دیکد توکن.",
+      message: "خطا در دیکد توکن.",
     };
   } catch (error) {
+    await errorLog({
+      message: error instanceof Error ? error.message : String(error),
+      source: "authActions.decodeToken",
+      stack: error instanceof Error ? error.stack : undefined,
+      extra: { token },
+    });
+
     return {
       ok: false,
       reason:
@@ -336,7 +356,7 @@ export async function decodeToken(
  * اعتبارسنجی توکن و حذف توکن ها در صورت عدم اعتبار
  */
 export async function getUserServices(): Promise<
-  AuthActionResponse<DecodeTokenResponse[]>
+  AuthActionResponse<DecodeTokenUserService[]>
 > {
   const cookieStore = await cookies();
   const token = await getAccessToken();
@@ -369,4 +389,25 @@ export async function getUserServices(): Promise<
   }
 
   return result;
+}
+
+/**
+ * خروج از حساب کاربری با حذف کوکی‌های نشست و هدایت به صفحه ورود.
+ */
+export async function signOut() {
+  try {
+    const cookieStore = await cookies();
+    cookieStore.delete("session");
+    cookieStore.delete("access-token");
+    cookieStore.delete("refreshToken");
+    redirect("/login");
+  } catch (error) {
+    await errorLog({
+      message: error instanceof Error ? error.message : String(error),
+      source: "authActions.signOut",
+      stack: error instanceof Error ? error.stack : undefined,
+    });
+
+    throw new Error("خروج کاربر با شکست مواجه شد.");
+  }
 }

@@ -9,11 +9,21 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import {
-  UserServicesError,
-  userServicesQueryOptions,
-} from "@/lib/user-services-query";
+
 import { useUserServicesStore } from "@/stores/useUserServicesStore";
+import { getUserServices } from "@/actions/authActions";
+
+export class UserServicesError extends Error {
+  constructor(
+    message: string,
+    public readonly reason: "unauthorized" | "unavailable",
+  ) {
+    super(message);
+    this.name = "UserServicesError";
+  }
+}
+
+export const userServicesQueryKey = ["auth", "user-services"];
 
 export function useUserServices(forceValidation = false) {
   const router = useRouter();
@@ -23,9 +33,20 @@ export function useUserServices(forceValidation = false) {
   const clearUserServices = useUserServicesStore(
     (state) => state.clearUserServices,
   );
+  const storedServices = useUserServicesStore((state) => state.userServices);
   const query = useQuery({
-    ...userServicesQueryOptions(),
+    queryKey: userServicesQueryKey,
+    queryFn: async () => {
+      const result = await getUserServices();
+      if (!result.ok) {
+        throw new UserServicesError(result.message, result.reason);
+      }
+      return result.data;
+    },
+    staleTime: 60 * 1000,
+    retry: false,
     refetchOnMount: forceValidation ? "always" : true,
+    enabled: forceValidation || storedServices.length === 0,
   });
 
   useEffect(() => {

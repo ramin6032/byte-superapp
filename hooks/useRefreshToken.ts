@@ -35,14 +35,12 @@ export function useRefreshToken(): UseRefreshTokenReturn {
 
   return {
     refresh,
-    isPending: mutation.isPending,
-    isError: mutation.isError,
-    error: mutation.error
-      ? mutation.error instanceof Error
-        ? mutation.error.message
-        : String(mutation.error)
-      : null,
+    ...mutation,
+    error: mutation.isError
+      ? "خطا در انجام عملیات "
+      : !mutation.data?.ok && mutation.data?.message
+        ? mutation.data.message
+        : "",
     data: mutation.data?.ok ? mutation.data.data : undefined,
-    reset: mutation.reset,
   };
 }
