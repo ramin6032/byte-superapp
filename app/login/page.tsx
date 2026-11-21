@@ -118,6 +118,7 @@ export default function LoginPage() {
   const [otpStep, setOtpStep] = useState<OtpStep>("mobile");
   const otpInputRef = useRef<OTPRef | null>(null);
   const [otpMobile, setOtpMobile] = useState("");
+  const [codeForm] = Form.useForm<CodeFormValues>();
   const router = useRouter();
   const queryClient = useQueryClient();
   const clearUserServices = useUserServicesStore(
@@ -160,6 +161,30 @@ export default function LoginPage() {
       otpInputRef.current?.focus();
     }
   }, [otpStep]);
+
+  useEffect(() => {
+    if (otpStep !== "code") return;
+    if (typeof window === "undefined" || !("OTPCredential" in window)) return;
+
+    const controller = new AbortController();
+    navigator.credentials
+      .get({
+        otp: { transport: ["sms"] },
+        signal: controller.signal,
+      } as CredentialRequestOptions)
+      .then((credential) => {
+        const code = (credential as { code?: string } | null)?.code;
+        if (!code) return;
+        const digits = code.replace(/\D/g, "").slice(0, OTP_LENGTH);
+        if (digits.length === OTP_LENGTH) {
+          codeForm.setFieldsValue({ code: digits });
+          codeForm.submit();
+        }
+      })
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, [otpStep, codeForm]);
 
   const handleModeChange = useCallback(
     (value: LoginMode) => {
@@ -219,228 +244,257 @@ export default function LoginPage() {
   ];
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <div className="flex justify-center pt-8 mb-6">
-        <Image
-          src="/logos/blue-logo.svg"
-          alt="بایت"
-          width={120}
-          height={80}
-          loading="eager"
-        />
-      </div>
-
-      <div className="flex flex-1 flex-col px-4 ">
-        {/* error messages */}
-        <div className="mb-3">
-          {!isOnline && (
-            <Alert
-              type="warning"
-              showIcon
-              icon={<WifiOff size={18} strokeWidth={1} />}
-              title="ارتباط شبکه برقرار نیست."
-              description="اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید."
+    <div className="min-h-dvh h-dvh bg-[#F3F7FE] ">
+      <div className="w-full max-w-xl h-full flex flex-col gap-3 justify-between mx-auto p-1">
+        <div className="flex min-h-dvh flex-col">
+          <div className="flex justify-center pt-8 mb-6">
+            <Image
+              src="/logos/blue-logo.svg"
+              alt="بایت"
+              width={120}
+              height={80}
+              loading="eager"
             />
-          )}
+          </div>
 
-          {otpError && <Alert type="error" showIcon title={otpError.message} />}
-
-          {verifyError && (
-            <Alert type="error" showIcon title={verifyError.message} />
-          )}
-        </div>
-
-        <div className={` p-1 mb-3`}>
-          <Segmented
-            block
-            value={mode}
-            onChange={(value) => handleModeChange(value as LoginMode)}
-            options={[
-              { label: "ورود با رمز عبور", value: "password" },
-              { label: "ورود با رمز یکبار مصرف", value: "otp" },
-            ]}
-          />
-        </div>
-
-        <div className={`${cardCls} p-6`}>
-          {mode === "password" ? (
-            <Form<PasswordFormValues>
-              layout="vertical"
-              requiredMark={false}
-              size="medium"
-              preserve={false}
-              disabled={!isOnline}
-            >
-              <Form.Item
-                name="identifier"
-                rules={passwordRules}
-                className="!mb-4"
-              >
-                <Input
-                  {...inputSharedProps}
-                  prefix={<Phone className="text-[#52759F]" {...iconProps} />}
-                  placeholder="شماره موبایل یا نام کاربری"
-                  autoComplete="username"
+          <div className="flex flex-1 flex-col px-4 ">
+            {/* error messages */}
+            <div className="mb-3">
+              {!isOnline && (
+                <Alert
+                  type="warning"
+                  showIcon
+                  icon={<WifiOff size={18} strokeWidth={1} />}
+                  title="ارتباط شبکه برقرار نیست."
+                  description="اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید."
                 />
-              </Form.Item>
+              )}
 
-              <Form.Item
-                name="password"
-                className="!mb-4"
-                rules={[
-                  { required: true, message: "رمز عبور را وارد کنید." },
-                  {
-                    min: 6,
-                    message: "رمز عبور باید حداقل ۶ کاراکتر باشد.",
-                  },
-                ]}
-              >
-                <Input.Password
-                  {...inputSharedProps}
-                  prefix={<Lock className="text-[#52759F]" {...iconProps} />}
-                  placeholder="رمز عبور"
-                  autoComplete="current-password"
-                />
-              </Form.Item>
+              {otpError && (
+                <Alert type="error" showIcon title={otpError.message} />
+              )}
 
-              <div className="mb-4 flex items-center justify-between text-[12px]">
-                <Button type="link" size="small" className="!px-0 !text-[12px]">
-                  فراموشی رمز عبور؟
-                </Button>
-                <Typography.Text className="!text-[12px] !text-[#52759F]">
-                  ورود با رمز عبور
-                </Typography.Text>
-              </div>
+              {verifyError && (
+                <Alert type="error" showIcon title={verifyError.message} />
+              )}
+            </div>
 
-              <Button
-                type="primary"
-                htmlType="submit"
+            <div className={` p-1 mb-3`}>
+              <Segmented
                 block
-                shape="round"
-                icon={<Send {...iconProps} />}
-              >
-                ورود
-              </Button>
-            </Form>
-          ) : otpStep === "mobile" ? (
-            <Form<MobileFormValues>
-              layout="vertical"
-              requiredMark={false}
-              size="medium"
-              preserve={false}
-              initialValues={otpMobile ? { mobile: otpMobile } : undefined}
-              disabled={!isOnline}
-              onFinish={handleSendCode}
-            >
-              <Form.Item
-                name="mobile"
-                className="!mb-4"
-                rules={[
-                  { required: true, message: "شماره موبایل را وارد کنید." },
-                  {
-                    pattern: MOBILE_PATTERN,
-                    message: "شماره موبایل معتبر نیست.",
-                  },
+                value={mode}
+                onChange={(value) => handleModeChange(value as LoginMode)}
+                options={[
+                  { label: "ورود با رمز عبور", value: "password" },
+                  { label: "ورود با رمز یکبار مصرف", value: "otp" },
                 ]}
-              >
-                <Input
-                  {...inputSharedProps}
-                  prefix={<Phone className="text-[#52759F]" {...iconProps} />}
-                  placeholder="شماره موبایل"
-                  inputMode="numeric"
-                  maxLength={11}
-                  autoComplete="tel"
-                />
-              </Form.Item>
+              />
+            </div>
 
-              <Button
-                type="primary"
-                htmlType="submit"
-                block
-                shape="round"
-                loading={isSendingOtp}
-                icon={<Send {...iconProps} />}
-              >
-                ارسال کد
-              </Button>
-            </Form>
-          ) : (
-            <Form<CodeFormValues>
-              layout="vertical"
-              requiredMark={false}
-              size="medium"
-              preserve={false}
-              disabled={!isOnline}
-              onFinish={handleVerifyCode}
-            >
-              <Typography.Paragraph className="!mb-4 !text-[12px] !text-[#52759F] text-center">
-                کد ۵ رقمی ارسال شده به شماره {toPersianDigits(otpMobile)} را
-                وارد کنید.
-              </Typography.Paragraph>
-
-              <Form.Item
-                name="code"
-                className="!mb-4 flex justify-center"
-                rules={[
-                  { required: true, message: "کد یکبار مصرف را وارد کنید." },
-                  {
-                    len: OTP_LENGTH,
-                    message: `کد وارد کنید باید ${toPersianDigits(OTP_LENGTH)} رقم باشد.`,
-                  },
-                ]}
-              >
-                <Input.OTP
-                  ref={otpInputRef}
-                  length={OTP_LENGTH}
-                  size="large"
-                  className="w-full text-[13px]"
-                  style={{ direction: "ltr" }}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                />
-              </Form.Item>
-
-              <Space orientation="vertical" size={12} className="w-full">
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  block
-                  shape="round"
-                  loading={isVerifyingOtp}
-                  icon={<Send {...iconProps} />}
+            <div className={`${cardCls} p-6`}>
+              {mode === "password" ? (
+                <Form<PasswordFormValues>
+                  key="password"
+                  layout="vertical"
+                  requiredMark={false}
+                  size="medium"
+                  preserve={false}
+                  disabled={!isOnline}
                 >
-                  ورود
-                </Button>
+                  <Form.Item
+                    name="identifier"
+                    rules={passwordRules}
+                    className="!mb-4"
+                  >
+                    <Input
+                      {...inputSharedProps}
+                      prefix={
+                        <Phone className="text-[#52759F]" {...iconProps} />
+                      }
+                      placeholder="شماره موبایل یا نام کاربری"
+                      autoComplete="username"
+                    />
+                  </Form.Item>
 
-                <div className="flex items-center justify-between text-[12px]">
+                  <Form.Item
+                    name="password"
+                    className="!mb-4"
+                    rules={[
+                      { required: true, message: "رمز عبور را وارد کنید." },
+                      {
+                        min: 6,
+                        message: "رمز عبور باید حداقل ۶ کاراکتر باشد.",
+                      },
+                    ]}
+                  >
+                    <Input.Password
+                      {...inputSharedProps}
+                      prefix={
+                        <Lock className="text-[#52759F]" {...iconProps} />
+                      }
+                      placeholder="رمز عبور"
+                      autoComplete="current-password"
+                    />
+                  </Form.Item>
+
+                  <div className="mb-4 flex items-center justify-between text-[12px]">
+                    <Button
+                      type="link"
+                      size="small"
+                      className="!px-0 !text-[12px]"
+                    >
+                      فراموشی رمز عبور؟
+                    </Button>
+                    <Typography.Text className="!text-[12px] !text-[#52759F]">
+                      ورود با رمز عبور
+                    </Typography.Text>
+                  </div>
+
                   <Button
-                    type="link"
-                    size="small"
-                    className="!px-0 !text-[12px]"
+                    type="primary"
+                    htmlType="submit"
+                    block
+                    shape="round"
+                    icon={<Send {...iconProps} />}
+                  >
+                    ورود
+                  </Button>
+                </Form>
+              ) : otpStep === "mobile" ? (
+                <Form<MobileFormValues>
+                  key="otp-mobile"
+                  layout="vertical"
+                  requiredMark={false}
+                  size="medium"
+                  preserve={false}
+                  initialValues={otpMobile ? { mobile: otpMobile } : undefined}
+                  disabled={!isOnline}
+                  onFinish={handleSendCode}
+                >
+                  <Form.Item
+                    name="mobile"
+                    className="!mb-4"
+                    rules={[
+                      { required: true, message: "شماره موبایل را وارد کنید." },
+                      {
+                        pattern: MOBILE_PATTERN,
+                        message: "شماره موبایل معتبر نیست.",
+                      },
+                    ]}
+                  >
+                    <Input
+                      {...inputSharedProps}
+                      prefix={
+                        <Phone className="text-[#52759F]" {...iconProps} />
+                      }
+                      placeholder="شماره موبایل"
+                      inputMode="numeric"
+                      maxLength={11}
+                      autoComplete="tel"
+                    />
+                  </Form.Item>
+
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    block
+                    shape="round"
                     loading={isSendingOtp}
-                    onClick={handleResendCode}
+                    icon={<Send {...iconProps} />}
                   >
-                    ارسال مجدد
+                    ارسال کد
                   </Button>
-                  <Button
-                    type="link"
-                    size="small"
-                    className="!px-0 !text-[12px]"
-                    onClick={handleChangeMobile}
-                  >
-                    ویرایش شماره موبایل
-                  </Button>
-                </div>
-              </Space>
-            </Form>
-          )}
-        </div>
+                </Form>
+              ) : (
+                <Form<CodeFormValues>
+                  key="otp-code"
+                  form={codeForm}
+                  layout="vertical"
+                  requiredMark={false}
+                  size="medium"
+                  preserve={false}
+                  disabled={!isOnline}
+                  onFinish={handleVerifyCode}
+                >
+                  <Typography.Paragraph className="!mb-4 !text-[12px] !text-[#52759F] text-center">
+                    کد ۵ رقمی ارسال شده به شماره {toPersianDigits(otpMobile)} را
+                    وارد کنید.
+                  </Typography.Paragraph>
 
-        <div className="mt-auto pt-4 text-center text-[12px] text-[#52759F]">
-          <span>حساب ندارید؟ </span>
-          <Button type="link" size="small" className="!px-0 !text-[12px]">
-            ثبت نام کنید
-          </Button>
+                  <Form.Item
+                    name="code"
+                    className="!mb-4 flex justify-center"
+                    rules={[
+                      {
+                        required: true,
+                        message: "کد یکبار مصرف را وارد کنید.",
+                      },
+                      {
+                        len: OTP_LENGTH,
+                        message: `کد وارد کنید باید ${toPersianDigits(OTP_LENGTH)} رقم باشد.`,
+                      },
+                    ]}
+                  >
+                    <Input.OTP
+                      ref={otpInputRef}
+                      length={OTP_LENGTH}
+                      size="large"
+                      className="w-full text-[13px]"
+                      style={{ direction: "ltr" }}
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      onChange={(value) => {
+                        if (value.length === OTP_LENGTH) {
+                          // Submit after Form.Item finishes validating the change.
+                          queueMicrotask(() => codeForm.submit());
+                        }
+                      }}
+                    />
+                  </Form.Item>
+
+                  <Space orientation="vertical" size={12} className="w-full">
+                    <Button
+                      type="primary"
+                      htmlType="submit"
+                      block
+                      shape="round"
+                      loading={isVerifyingOtp}
+                      icon={<Send {...iconProps} />}
+                    >
+                      ورود
+                    </Button>
+
+                    <div className="flex items-center justify-between text-[12px]">
+                      <Button
+                        type="link"
+                        size="small"
+                        className="!px-0 !text-[12px]"
+                        loading={isSendingOtp}
+                        onClick={handleResendCode}
+                      >
+                        ارسال مجدد
+                      </Button>
+                      <Button
+                        type="link"
+                        size="small"
+                        className="!px-0 !text-[12px]"
+                        onClick={handleChangeMobile}
+                      >
+                        ویرایش شماره موبایل
+                      </Button>
+                    </div>
+                  </Space>
+                </Form>
+              )}
+            </div>
+
+            <div className="mt-auto pt-4 text-center text-[12px] text-[#52759F]">
+              <span>حساب ندارید؟ </span>
+              <Button type="link" size="small" className="!px-0 !text-[12px]">
+                ثبت نام کنید
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

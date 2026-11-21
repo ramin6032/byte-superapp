@@ -9,7 +9,8 @@ export function useUserDailyUsageReport(
   const query = useQuery({
     queryKey: ["userDailyUsageReport", username, from, to],
     queryFn: () => getUserDailyUsageReport(username, from, to),
-    enabled: !!username,
+    enabled: !!username && !!from && !!to,
+    staleTime: Infinity,
   });
   return {
     ...query,

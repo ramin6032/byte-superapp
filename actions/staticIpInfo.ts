@@ -8,6 +8,11 @@ import { errorLog } from "./errorLog";
  */
 export type UserStaticIpInfoResponse = {
   hasStaticIp: boolean;
+  staticIpAddress?: string | null;
+  staticIpStartDate?: string | null;
+  staticIpEndDate?: string | null;
+  hasStaticIpClass?: boolean;
+  staticIpClass?: string | null;
   hasReserveStaticIp: boolean;
   staticIpRemindDays: number;
   totalStaticIpDays: number;

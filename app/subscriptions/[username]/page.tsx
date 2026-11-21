@@ -4,9 +4,10 @@ import { redirect } from "next/navigation";
 import { getAccessToken } from "@/actions/callApi";
 import { getQueryClient } from "@/lib/get-query-client";
 import { userServicesQueryKey } from "@/hooks/useUserServices";
-import SubscriptionDetail from "@/components/dashboard/SubscriptionDetail";
+import SubscriptionDetail from "@/components/dashboard/SubscriptionDetail/MainSubscriptionDetail";
 import { Header } from "@/components/Header/Header";
 import SetActiveService from "@/components/dashboard/SetActiveService";
+import { Navbar } from "@/components/HomePage/Navbar/Navbar";
 
 export default async function SubscriptionDetailPage({
   params,
@@ -26,9 +27,14 @@ export default async function SubscriptionDetailPage({
     <HydrationBoundary state={dehydrate(queryClient)}>
       <UserSession forceValidation={forceValidation}>
         <SetActiveService username={username}>
-          <Header title={username} />
+          <div className="min-h-dvh h-dvh bg-[#F3F7FE] ">
+            <div className="w-full h-full flex flex-col gap-3 justify-between mx-auto p-1">
+              <Header title={username} />
 
-          <SubscriptionDetail />
+              <SubscriptionDetail />
+              <Navbar />
+            </div>
+          </div>
         </SetActiveService>
       </UserSession>
     </HydrationBoundary>

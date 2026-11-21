@@ -36,7 +36,7 @@ export function Navbar() {
 
   if (isDashboard)
     return (
-      <nav className="w-full px-2 py-1 ">
+      <nav className="w-full px-2 py-1  md:hidden">
         <div className="bg-white text-black/60 rounded-[18px]  flex justify-around">
           {DASHBOARD_NAV_ITEMS.map((item: NavItem) => (
             <NavButton
@@ -50,7 +50,7 @@ export function Navbar() {
     );
 
   return (
-    <nav className="w-full px-2 py-1 ">
+    <nav className="w-full px-2 py-1">
       <div className="bg-white text-black/60 rounded-[18px]  flex justify-around">
         {SUPERAPP_NAV_ITEMS.map((item: NavItem) => (
           <NavButton

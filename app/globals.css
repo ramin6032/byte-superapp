@@ -22,5 +22,12 @@ body {
   direction: ltr;
 }
 
+.bg-border {
+  background-color: #cdcdcd;
+}
+.bg-body {
+  background-color: #f3f7fe;
+}
+
 :root {
 }

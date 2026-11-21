@@ -21,7 +21,7 @@ export default function SetActiveService({
       const service = storeServices.find((s) => s.username === username);
       if (service) setActiveService(service);
     }
-  }, [storeServices]);
+  }, [setActiveService, storeServices, username]);
 
   return children;
 }

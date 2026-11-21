@@ -67,15 +67,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <ConfigProvider direction="rtl" locale={faIR} theme={theme}>
-        <AntdApp>
-          <div className="min-h-dvh h-dvh bg-[#F3F7FE] ">
-            <div className="w-full max-w-xl h-full flex flex-col gap-3 justify-between mx-auto p-1">
-              {children}
-              {/* Bottom Navigation */}
-              <Navbar />
-            </div>
-          </div>
-        </AntdApp>
+        <AntdApp>{children}</AntdApp>
       </ConfigProvider>
       <ReactQueryDevtools />
     </QueryClientProvider>

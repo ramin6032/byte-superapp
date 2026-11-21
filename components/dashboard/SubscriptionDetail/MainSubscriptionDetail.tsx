@@ -1,20 +1,14 @@
 "use client";
 
-import { useUserCreditInfo } from "@/hooks/useUserCreditInfo";
-import { useUserInfo } from "@/hooks/useUserInfo";
-import { useUserSparklerInfo } from "@/hooks/useUserSparklerInfo";
 import { useUserServicesStore } from "@/stores/useUserServicesStore";
 import { Alert } from "antd";
+import DesktopSubscriptionDetail from "./DesktopSubscriptionDetail";
+import { DesktopScreen, MobileScreen } from "@/components/Screens";
+import MobileSubscriptionDetail from "./MobileSubscriptionDetail";
 
 export default function SubscriptionDetail() {
   const active = useUserServicesStore((s) => s.activeService);
   const username = active?.username ?? "";
-  const serviceType = active?.serviceType ?? "";
-  const intUserID = active?.intUserID ?? "";
-
-  const userInfo = useUserInfo(username);
-  const creditInfo = useUserCreditInfo(username);
-  const sparklerInfo = useUserSparklerInfo(username, serviceType, intUserID);
 
   if (!username) {
     return (
@@ -34,9 +28,12 @@ export default function SubscriptionDetail() {
 
   return (
     <>
-      <pre>{JSON.stringify(userInfo.data, null, 2)}</pre>
-      <pre>{JSON.stringify(creditInfo.data, null, 2)}</pre>
-      <pre>{JSON.stringify(sparklerInfo.data, null, 2)}</pre>
+      <DesktopScreen>
+        <DesktopSubscriptionDetail />
+      </DesktopScreen>
+      <MobileScreen>
+        <MobileSubscriptionDetail />
+      </MobileScreen>
     </>
   );
 }

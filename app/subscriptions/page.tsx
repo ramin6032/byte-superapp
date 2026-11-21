@@ -7,6 +7,7 @@
  */
 import { getAccessToken } from "@/actions/callApi";
 import { Header } from "@/components/Header/Header";
+import { Navbar } from "@/components/HomePage/Navbar/Navbar";
 import { UserSession } from "@/components/HomePage/UserSession";
 import { SubscriptionSelector } from "@/components/subscriptions/SubscriptionSelector";
 import { userServicesQueryKey } from "@/hooks/useUserServices";
@@ -32,11 +33,17 @@ export default async function AdslPage() {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <UserSession forceValidation={forceValidation}>
-        <Header title="اشتراک های من" />
+        <div className="min-h-dvh h-dvh bg-[#F3F7FE] ">
+          <div className="w-full max-w-xl h-full flex flex-col gap-3 justify-between mx-auto p-1">
+            <Header title="اشتراک های من" />
 
-        <main className="w-full flex-1 mx-auto  p-2 space-y-4 overflow-y-auto overflow-x-hidden">
-          <SubscriptionSelector />
-        </main>
+            <main className="w-full flex-1 mx-auto  p-2 space-y-4 overflow-y-auto overflow-x-hidden">
+              <SubscriptionSelector />
+            </main>
+            {/* Bottom Navigation */}
+            <Navbar />
+          </div>
+        </div>
       </UserSession>
     </HydrationBoundary>
   );

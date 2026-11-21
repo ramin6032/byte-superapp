@@ -107,7 +107,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         "font-sans",
       )}
     >
-      <body className="min-h-full w-full max-w-xl mx-auto">
+      <body className="min-h-full w-full mx-auto">
         <AntdRegistry>
           <Providers>{children}</Providers>
         </AntdRegistry>

@@ -16,6 +16,7 @@ import { redirect } from "next/navigation";
 import { getAccessToken } from "@/actions/callApi";
 import { getQueryClient } from "@/lib/get-query-client";
 import { userServicesQueryKey } from "@/hooks/useUserServices";
+import { Navbar } from "@/components/HomePage/Navbar/Navbar";
 
 /**
  * رندر صفحه خانه.
@@ -34,21 +35,27 @@ export default async function Home() {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <UserSession forceValidation={forceValidation}>
-        {/* Header */}
-        <Header />
-        <main className="w-full flex-1 mx-auto  p-2 space-y-4 overflow-y-auto overflow-x-hidden">
-          {/* Banner */}
-          <Banner />
+        <div className="min-h-dvh h-dvh bg-[#F3F7FE] ">
+          <div className="w-full max-w-xl h-full flex flex-col gap-3 justify-between mx-auto p-1">
+            {/* Header */}
+            <Header />
+            <main className="w-full flex-1 mx-auto  p-2 space-y-4 overflow-y-auto overflow-x-hidden">
+              {/* Banner */}
+              <Banner />
 
-          {/* Alerts Section */}
-          <Alerts />
+              {/* Alerts Section */}
+              <Alerts />
 
-          {/* Mokhaberat Section */}
-          <Mokhaberat />
+              {/* Mokhaberat Section */}
+              <Mokhaberat />
 
-          {/* Services Section */}
-          <Services />
-        </main>
+              {/* Services Section */}
+              <Services />
+            </main>
+            {/* Bottom Navigation */}
+            <Navbar />
+          </div>
+        </div>
       </UserSession>
     </HydrationBoundary>
   );

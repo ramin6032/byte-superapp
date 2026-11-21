@@ -1,0 +1,1339 @@
+{
+  "info": {
+    "_postman_id": "fce4f072-fefa-47f1-9b3d-fb1c1206b326",
+    "name": "pwa-new",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "1009357"
+  },
+  "item": [
+    {
+      "name": "createOTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          },
+          {
+            "key": "person",
+            "value": "golshahri",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"createOTP\",\r\n    \"data\": {\r\n        \"cellPhone\": \"09139613304\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "validateOTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          },
+          {
+            "key": "person",
+            "value": "golshahri",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"validateOTP\",\r\n    \"data\": {\r\n        \"cellPhone\": \"09139613304\",\r\n        \"secret\": \"625576\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "refreshToken",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          },
+          {
+            "key": "person",
+            "value": "golshahri",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"refreshToken\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "decodeToken",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          },
+          {
+            "key": "person",
+            "value": "golshahri",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"decodeToken\",\r\n    \"data\": {\r\n        \"token\": \"{{accessToken}}\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "login by ip",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "accept-encoding": true,
+          "connection": true,
+          "content-type": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"loginByIpAddress\",\r\n    \"data\": {\r\n        \"ipAddress\": \"185.153.209.40\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getUserInfo",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\":\"getUserInfo\",\r\n    \"data\":{\r\n        \"username\":\"3155247210\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getUserStaticIpInfo",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"getUserStaticIpInfo\",\r\n    \"data\": {\r\n        \"username\": \"1250030064965\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getUserCreditInfo",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"getUserCreditInfo\",\r\n    \"data\": {\r\n        \"username\": \"1250030064965\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getUserSparklerInfo",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"getUserSparklerInfo\",\r\n    \"data\": {\r\n        \"username\": \"1250030064965\",\r\n        \"serviceType\": \"wirelessPishgaman\",\r\n        \"intUserID\": \"71418\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getActiveDiscountCode",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"getActiveDiscountCode\",\r\n    \"data\": {\r\n        \"username\": \"1250030064965\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getActiveServicePackages",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"getActiveServicePackages\",\r\n    \"data\": {\r\n        // \"intUserID\":12209,\r\n        \"typeOfSale\": \"renewService\",\r\n        \"serviceType\": \"adslPishgaman\",\r\n        \"providerID\": \"1\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getActiveTrafficPackages",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\":\"getActiveTrafficPackages\",\r\n    \"data\":{\r\n        \"serviceType\":\"wirelessPishgaman\",\r\n        \"intUserID\":\"79843\",\r\n        \"providerID\":\"1\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getActiveSparklerPackages",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\":\"getActiveSparklerPackages\",\r\n    \"data\":{\r\n        \"serviceType\":\"adslPishgaman\",\r\n        \"providerID\":\"1\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getActiveStaticIpPackages",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"getActiveStaticIpPackages\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getUserUsageReport",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\":\"getUserUsageReport\",\r\n    \"data\":{\r\n        \"username\":\"1250030064965\",\r\n        \"loginTimeFrom\":\"1404/02/01 00:00\",\r\n        \"loginTimeTo\":\"1404/02/31 00:00\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getUserDailyUsageReport",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\":\"getUserDailyUsageReport\",\r\n    \"data\":{\r\n        \"username\":\"1250030064965\",\r\n        \"loginTimeFrom\":\"2025-04-21 00:00\",\r\n        \"loginTimeTo\":\"2025-05-22 00:00\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getUserDiscountCodeReport",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "accept-encoding": true,
+          "connection": true,
+          "content-type": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"getUserDiscountCodeReport\",\r\n    \"data\": {\r\n        \"username\": \"1250030064965\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getUserSparklerDetailsReport",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "accept-encoding": true,
+          "connection": true,
+          "content-type": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"getUserSparklerDetailsReport\",\r\n    \"data\": {\r\n        \"username\": \"1250030064965\",\r\n        \"serviceType\": \"wirelessPishgaman\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getUserTransactionReport",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\":\"getUserTransactionReport\",\r\n    \"data\":{\r\n        \"username\":\"1250030064965\",\r\n        \"nationalCode\":\"1250030064\",\r\n        \"startDate\":\"1405/01/01 00:00\",\r\n        \"endDate\":\"1405/08/01 00:00\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "validationDiscountCode",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\":\"validationDiscountCode\",\r\n    \"data\":{\r\n        \"intUserID\":\"56861\",\r\n        \"customerService\":\"wirelessPishgaman\",\r\n        \"masterWorkflowID\":\"108\",\r\n        \"saleServiceTypeID\":\"173\",\r\n        \"discountCode\":\"C2000VG31\",\r\n        \"servicePrice\":\"24003000\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getSystemVariables",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"getSystemVariables\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "checkUserBirthDate",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {
+          "connection": true,
+          "accept-encoding": true
+        }
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"checkUserBirthDate\",\r\n    \"data\": {\r\n        \"intUserID\": \"56861\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "createCustomerTicketRequest",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {}
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": true
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\":\"createCustomerTicketRequest\",\r\n    \"data\":{\r\n        \"departmentID\":10,\r\n        \"intUserID\":\"12209\",\r\n        \"username\":\"3155247210\",\r\n        \"email\":\"\",\r\n        \"callSubject\":\"84\",\r\n        \"serviceType\":\"adslPishgaman\",\r\n        \"problemreviewResultdetails\":\"تست نرم افزار\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getAllCallSubject",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {}
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": true
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"getAllCallSubject\",\r\n    \"data\": {\r\n        \"serviceType\": \"adslPishgaman\",\r\n        \"unit\": 10\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "activateReserveSparkler",
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {}
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{accessToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "disabled": true
+          },
+          {
+            "key": "Senddatatype",
+            "value": "nohash"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"operation\": \"activateReserveSparkler\",\r\n    \"data\": {\r\n        \"memberSparklerID\": 10\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://www.isp.byte/ws/pwa/indexNew.php",
+          "protocol": "https",
+          "host": [
+            "www",
+            "isp",
+            "byte"
+          ],
+          "path": [
+            "ws",
+            "pwa",
+            "indexNew.php"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "bearer_token_0s5l",
+      "secret": true
+    },
+    {
+      "key": "supabase_service_role_api_key_1bug",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_12k0",
+      "secret": true
+    }
+  ]
+}
