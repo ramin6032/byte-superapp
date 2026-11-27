@@ -1,0 +1,31 @@
+.infoService-price .shopBtn.festivalBtn {
+  background-color: #2ec4b6 !important;
+}
+.shopBoxTitle {
+  border: 1px dashed rgb(0, 150, 136);
+  border-radius: 12px;
+  color: rgb(0, 137, 123);
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+  background: #e0f2f1;
+  direction: rtl;
+  display: block;
+  text-align: center;
+}
+
+.cancelDiscount::before {
+  content: "\f00d";
+  color: red;
+}
+
+.bankLogo:hover {
+  box-shadow: 0 0 8px #cdcdcd;
+}
+.bankLogo {
+  border: 1px solid #cecece;
+}
+.bankLogo.active {
+  background-color: #fff;
+  border: 2px solid #424242;
+  box-shadow: none;
+}

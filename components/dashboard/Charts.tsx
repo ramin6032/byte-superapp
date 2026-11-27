@@ -66,22 +66,22 @@ export default function Charts() {
     };
   }, [currentDate]);
 
-  const dailyUsageReportQuery = useUserDailyUsageReport(
-    username,
-    loginTimeFrom!,
-    loginTimeTo!,
-  );
-  const dailyUsage = dailyUsageReportQuery.data?.ok
-    ? dailyUsageReportQuery.data.data
-    : undefined;
+  // const dailyUsageReportQuery = useUserDailyUsageReport(
+  //   username,
+  //   loginTimeFrom!,
+  //   loginTimeTo!,
+  // );
+  // const dailyUsage = dailyUsageReportQuery.data?.ok
+  //   ? dailyUsageReportQuery.data.data
+  //   : undefined;
 
-  const total = useMemo(() => {
-    const values = Object.values(dailyUsage ?? {});
-    return values.reduce<number>((sum, value) => {
-      const parsedValue = Number.parseFloat(String(value));
-      return sum + (Number.isFinite(parsedValue) ? parsedValue : 0);
-    }, 0);
-  }, [dailyUsage]);
+  // const total = useMemo(() => {
+  //   const values = Object.values(dailyUsage ?? {});
+  //   return values.reduce<number>((sum, value) => {
+  //     const parsedValue = Number.parseFloat(String(value));
+  //     return sum + (Number.isFinite(parsedValue) ? parsedValue : 0);
+  //   }, 0);
+  // }, [dailyUsage]);
 
   const hasData = Boolean(user && credit && system);
   const isMonthlyService = serviceHasPerMonthCharge({
@@ -341,17 +341,16 @@ export default function Charts() {
               </p>
               <small className="text-xs font-light">{recharge.label}</small>
             </div>
-          ) : (
-            <div className="flex flex-wrap items-center justify-center gap-2 rounded-lg bg-muted/50 p-3">
+          ) : null}
+          {user?.onlineStatus ? (
+            <div className="flex flex-wrap items-center justify-center gap-2 rounded-lg bg-body p-3">
               <p className="text-xs">آی پی شما:</p>
-              {user?.onlineStatus ? (
-                <p className="text-sm font-medium">{user?.remoteIp}</p>
-              ) : (
-                <p className="text-sm text-muted-foreground">آفلاین</p>
-              )}
+              <p className="text-sm font-medium" dir="ltr">
+                {user?.remoteIp}
+              </p>
             </div>
-          )}
-          <div className="rounded-lg bg-[#F3F7FE] p-3 text-center">
+          ) : null}
+          {/* <div className="rounded-lg bg-[#F3F7FE] p-3 text-center">
             <p className="mb-3 text-sm font-medium">مصرف 30 روز گذشته</p>
 
             <div className="flex items-center justify-evenly">
@@ -375,7 +374,7 @@ export default function Charts() {
                 </p>
               </div>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
     </section>

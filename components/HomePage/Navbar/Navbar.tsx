@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { packageKinds } from "@/components/dashboard/packages/packageRoutes";
+import { useUserServicesStore } from "@/stores/useUserServicesStore";
 /**
  * نوار ناوبری پایین صفحه خانه.
  *
@@ -10,11 +12,10 @@ import { usePathname } from "next/navigation";
  */
 
 import {
-  DASHBOARD_NAV_ITEMS,
+  getDashboardNavItems,
   SUPERAPP_NAV_ITEMS,
   type NavItem,
 } from "./navItems";
-import { useUserServicesStore } from "@/stores/useUserServicesStore";
 
 /**
  * رندر کردن نوار ناوبری پایین صفحه خانه.
@@ -27,22 +28,19 @@ import { useUserServicesStore } from "@/stores/useUserServicesStore";
  */
 export function Navbar() {
   const pathname = usePathname();
-  const active = useUserServicesStore((s) => s.activeService);
+  const subscriptionPath = pathname.match(/^\/subscriptions\/[^/]+/)?.[0];
+  const active = useUserServicesStore((state) => state.activeService);
+  const isMobileService = active && subscriptionPath === `/subscriptions/${encodeURIComponent(active.username)}` && active.serviceType.startsWith("wifiMobile");
 
-  const isDashboard =
-    pathname.search("subscriptions") &&
-    !!active &&
-    pathname.search(active?.username);
-
-  if (isDashboard)
+  if (subscriptionPath)
     return (
-      <nav className="w-full px-2 py-1  md:hidden">
+      <nav className="w-full shrink-0 px-2 py-1 md:hidden">
         <div className="bg-white text-black/60 rounded-[18px]  flex justify-around">
-          {DASHBOARD_NAV_ITEMS.map((item: NavItem) => (
+          {getDashboardNavItems(subscriptionPath, isMobileService ? "traffic" : "service").map((item: NavItem) => (
             <NavButton
               key={item.id}
               item={item}
-              isActive={pathname === item.route}
+              isActive={pathname === item.route || (item.id === "operation" && packageKinds.some((kind) => pathname === `${subscriptionPath}/${kind}`))}
             />
           ))}
         </div>
@@ -50,7 +48,7 @@ export function Navbar() {
     );
 
   return (
-    <nav className="w-full px-2 py-1">
+    <nav className="w-full shrink-0 px-2 py-1">
       <div className="bg-white text-black/60 rounded-[18px]  flex justify-around">
         {SUPERAPP_NAV_ITEMS.map((item: NavItem) => (
           <NavButton
@@ -69,7 +67,7 @@ function NavButton({ item, isActive }: { item: NavItem; isActive: boolean }) {
   const route = item.route;
 
   return (
-    <Link href={route}>
+    <Link href={route} aria-current={isActive ? "page" : undefined}>
       <button
         type="button"
         className={`w-full flex flex-col items-center justify-center pt-1 gap-1 transition-colors ${

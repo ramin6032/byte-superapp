@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Alert, Modal } from "antd";
 import { Globe, Info } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { getPackageHref } from "../../packages/packageRoutes";
 import { useUserStaticIpInfo } from "@/hooks/useUserStaticIpInfo";
 import IPInformation from "../../operations/info/ip";
 import Gaget, {
@@ -59,10 +60,11 @@ export default function StaticIpGaget({ user }: UserGagetProps) {
             user.serviceType !== "wifiMobilePishgaman" &&
             !user.isExpired
           )
-            router.push("/staticIp");
+            router.push(getPackageHref(user.netAccUsername, "staticIp"));
         }}
         buttonLabel="فعالسازی"
         disabled={user.isExpired || user.serviceType === "wifiMobilePishgaman"}
+        link={getPackageHref(user.netAccUsername, "staticIp")}
       />
       <Modal
         open={openModal}

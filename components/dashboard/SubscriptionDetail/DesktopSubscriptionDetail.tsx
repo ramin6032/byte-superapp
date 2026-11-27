@@ -5,6 +5,8 @@ import { useUserCreditInfo } from "@/hooks/useUserCreditInfo";
 import { useUserServicesStore } from "@/stores/useUserServicesStore";
 import { Alert, Card } from "antd";
 import Charts from "../Charts";
+import Reports from "../reports/reports";
+import Operations from "../operations/operations";
 import ServiceInfo from "../serviceInfo/ServiceInfo";
 
 export default function DesktopSubscriptionDetail() {
@@ -37,7 +39,7 @@ export default function DesktopSubscriptionDetail() {
     return (
       <>
         <div
-          className=" px-3 grid grid-cols-1 gap-3 lg:grid-cols-12 items-stretch"
+          className=" px-3 w-full max-w-[1516px] mx-auto grid grid-cols-1 gap-3 lg:grid-cols-12 items-stretch"
           dir="ltr"
         >
           {user?.use128kb ? (
@@ -71,14 +73,14 @@ export default function DesktopSubscriptionDetail() {
         </div>
 
         <div
-          className="px-3 grid grid-cols-1 gap-3 lg:grid-cols-12 items-stretch flex-1"
+          className="px-3 w-full max-w-[1516px] mx-auto pb-2 w-full grid grid-cols-1 gap-3 lg:grid-cols-12 items-stretch flex-1"
           dir="ltr"
         >
           <div
             className={
               user?.serviceType !== "wifiMobilePishgaman"
-                ? "lg:col-span-7 col-span-12"
-                : "col-span-12"
+                ? "lg:col-span-7 col-span-12 min-w-0"
+                : "col-span-12 min-w-0"
             }
             dir="rtl"
           >
@@ -87,17 +89,17 @@ export default function DesktopSubscriptionDetail() {
               style={{ height: "100%" }}
               styles={{ body: { height: "100%" } }}
             >
-              Reports
+              <Reports username={username} user={user} />
             </Card>
           </div>
           {user?.serviceType !== "wifiMobilePishgaman" && (
-            <div className="lg:col-span-5 col-span-12" dir="rtl">
+            <div className="lg:col-span-5 col-span-12 min-w-0" dir="rtl">
               <Card
                 variant="borderless"
                 style={{ height: "100%" }}
                 styles={{ body: { height: "100%" } }}
               >
-                Operations
+                <Operations key={username} user={user} />
               </Card>
             </div>
           )}

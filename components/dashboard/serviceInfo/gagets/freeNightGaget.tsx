@@ -2,6 +2,7 @@
 
 import { BedDouble } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { getPackageHref } from "../../packages/packageRoutes";
 import Gaget, { type UserGagetProps } from "./Gaget";
 
 export default function FreeNightGaget({ user }: UserGagetProps) {
@@ -18,7 +19,7 @@ export default function FreeNightGaget({ user }: UserGagetProps) {
           !user.isExpired &&
           !user.freeNightStatus
         )
-          router.push("/freeNight");
+          router.push(getPackageHref(user.netAccUsername, "freenight"));
       }}
       disabled={
         user.isExpired ||
@@ -26,6 +27,7 @@ export default function FreeNightGaget({ user }: UserGagetProps) {
         user.freeNightStatus
       }
       buttonLabel="فعالسازی"
+      link={getPackageHref(user.netAccUsername, "freenight")}
     />
   );
 }

@@ -1,0 +1,109 @@
+.shopping .packageCard {
+  width: 185px;
+  height: 281px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.shopping .packageCard .packageCard-title {
+  background: var(--primary-gradient);
+  border-radius: 12px 12px 0 0;
+  transition: all 0.7s;
+  font-size: 14px;
+  font-weight: 500;
+}
+.shopping .packageCard .packageCard-details {
+  box-shadow: var(--packageCard-shadow);
+  border-left: 1px solid var(--packageCard-border-color);
+  border-right: 1px solid var(--packageCard-border-color);
+  border-bottom: 1px solid var(--packageCard-border-color);
+  background: #fff;
+  border-radius: 0 0 12px 12px;
+  transition: all 0.7s;
+}
+.shopping .packageCard .packageCard-details .ant-list-item {
+  font-size: 12px;
+}
+.shopping .packageCard .tag {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: fit-content;
+}
+.shopping .phone-packageCard {
+  max-width: 400px;
+  width: 100%;
+  background-color: #fff;
+  border-radius: 5px;
+  box-shadow: var(--packageCard-shadow);
+  position: relative;
+  cursor: pointer;
+  transition: all 0.4s;
+  padding: 0.5rem;
+}
+.shopping .phone-packageCard .phone-paymentButton {
+  border-radius: 12px 0 0 12px;
+  height: 100% !important;
+  display: block;
+}
+.shopping .phone-packageCard .phone-package-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--primary-color);
+  transition: all 0.4s;
+}
+.shopping .phone-packageCard .tag {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  width: fit-content;
+}
+.shopping .phone-packageCard .tagWithRibbon {
+  position: absolute;
+  top: -10px;
+  left: 0px;
+  width: fit-content;
+}
+.shopping .helpInfo {
+  background: #e8eaf6;
+  border: 1px solid #9fa8da;
+  color: #303f9f;
+  font-weight: 300;
+  padding: 0.5rem;
+  border-radius: 5px;
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+}
+.shopping .ant-segmented-item,
+.shopping .ant-segmented-item-selected,
+.shopping .ant-segmented-group * {
+  border-radius: 50px;
+}
+.packageCards-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  row-gap: 1rem;
+  column-gap: 2rem;
+  padding: 1rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.loading .phone-packageCard {
+  max-width: 400px;
+  width: 100%;
+  background-color: #eee;
+  border-radius: 5px;
+  box-shadow: var(--packageCard-shadow);
+  position: relative;
+  cursor: default;
+  transition: all 0.4s;
+}
+.loading .phone-packageCard:hover {
+  background-color: #eee;
+}

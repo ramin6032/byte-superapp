@@ -11,11 +11,17 @@ export async function getActiveSparklerPackages(
   providerID: string,
 ): Promise<ServerActionResponse<ActiveSparklerPackageResponse[] | null>> {
   try {
-    const api = await callCrmApi<ActiveSparklerPackageResponse[] | null>("getActiveSparklerPackages", { serviceType, providerID });
+    const api = await callCrmApi<ActiveSparklerPackageResponse[] | null>(
+      "getActiveSparklerPackages",
+      { serviceType, providerID },
+    );
     if (api.result === 1) {
       return { ok: true, data: api.response };
     }
-    return { ok: false, message: api.message || "دریافت بسته‌های فشفشه فعال با شکست مواجه شد." };
+    return {
+      ok: false,
+      message: api.message || "دریافت بسته‌های فشفشه فعال با شکست مواجه شد.",
+    };
   } catch (error) {
     await errorLog({
       message: error instanceof Error ? error.message : String(error),
@@ -24,7 +30,9 @@ export async function getActiveSparklerPackages(
       extra: { serviceType, providerID },
     });
     if (isFetchError(error)) {
-      throw new Error("ارتباط با سرور پشتیبان برقرار نشد. لطفاً مجدداً تلاش کنید.");
+      throw new Error(
+        "ارتباط با سرور پشتیبان برقرار نشد. لطفاً مجدداً تلاش کنید.",
+      );
     }
     throw new Error("دریافت بسته‌های فشفشه فعال با شکست مواجه شد.");
   }

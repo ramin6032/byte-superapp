@@ -47,7 +47,7 @@ export const SUPERAPP_NAV_ITEMS: NavItem[] = [
   },
 ];
 
-export const DASHBOARD_NAV_ITEMS: NavItem[] = [
+export const getDashboardNavItems = (subscriptionPath: string, operationKind: "service" | "traffic" = "service"): NavItem[] => [
   {
     id: "club",
     label: "باشگاه",
@@ -58,19 +58,19 @@ export const DASHBOARD_NAV_ITEMS: NavItem[] = [
     id: "report",
     label: "گزارشات",
     icon: User,
-    route: "/profile",
+    route: `${subscriptionPath}/reports`,
   },
   {
     id: "operation",
     label: "عملیات",
     icon: HomeIcon,
-    route: "/homePage",
+    route: `${subscriptionPath}/${operationKind}`,
     isActive: true,
   },
   {
     id: "home",
     label: "صفحه اصلی",
     icon: Smartphone,
-    route: "/subscriptions",
+    route: subscriptionPath,
   },
 ];

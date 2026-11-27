@@ -2,6 +2,7 @@
 
 import { BatteryMedium } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { getPackageHref } from "../../packages/packageRoutes";
 import Gaget, {
   numberFormat,
   numericValue,
@@ -33,11 +34,11 @@ export default function ReserveTrafficGaget({
       isLoading={!credit && isLoading}
       detail={error}
       onClick={() => {
-        if (!user.isExpired) router.push("/traffic");
+        if (!user.isExpired) router.push(getPackageHref(user.netAccUsername, "traffic"));
       }}
       format={
         hasTraffic ? (
-          <span className="mx-auto flex size-[50px] flex-col items-center justify-center rounded-full bg-[#E3F2FD] text-[#0D47A1]">
+          <span className="mx-auto flex size-[50px] flex-col items-center justify-center rounded-full bg-[#e3f2fd] text-[#1565c0]">
             <span className="text-base font-medium">{value}</span>
             <small className="text-[10px] font-normal">GB</small>
           </span>
@@ -45,6 +46,7 @@ export default function ReserveTrafficGaget({
       }
       buttonLabel="خرید ترافیک"
       disabled={user?.isExpired}
+      link={getPackageHref(user.netAccUsername, "traffic")}
     />
   );
 }

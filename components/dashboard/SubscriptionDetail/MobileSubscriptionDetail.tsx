@@ -1,13 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Alert, Badge, Button, Card, Modal, Skeleton } from "antd";
-import { BatteryFull, Globe } from "lucide-react";
-import Link from "next/link";
+import { Alert, Card, Modal } from "antd";
 
 import Charts from "../Charts";
+import ServiceReserve from "../operations/reserveServices/service";
+import DailyUsage from "../reports/dailyUsage/dailyUsage";
 import { MobileServiceInfo } from "../serviceInfo/ServiceInfo";
-import { useActiveDiscountCode } from "@/hooks/useActiveDiscountCode";
+import BandWidthGaget from "../serviceInfo/gagets/bandWidth";
+import FreeNightGaget from "../serviceInfo/gagets/freeNightGaget";
+import ReserveServiceGaget from "../serviceInfo/gagets/reserveServiceGaget";
+import ReserveTrafficGaget from "../serviceInfo/gagets/reserveTrafficGaget";
+import SparklerGaget from "../serviceInfo/gagets/sparklerGaget";
+import StaticIpGaget from "../serviceInfo/gagets/staticIpGaget";
 import { useUserServicesStore } from "@/stores/useUserServicesStore";
 import { useUserInfo } from "@/hooks/useUserInfo";
 import { useUserCreditInfo } from "@/hooks/useUserCreditInfo";
@@ -16,7 +21,6 @@ export default function MobileSubscriptionDetail() {
   const active = useUserServicesStore((s) => s.activeService);
   const username = active?.username ?? "";
   const userInfoQuery = useUserInfo(username);
-  const discountCodeQuery = useActiveDiscountCode(username);
   const userCreditQuery = useUserCreditInfo(username);
 
   const user = userInfoQuery.data?.ok ? userInfoQuery.data.data : undefined;
@@ -25,19 +29,13 @@ export default function MobileSubscriptionDetail() {
     : undefined;
 
   const [isDiscountModalOpen, setIsDiscountModalOpen] = useState(false);
-
-  const discountCodeList = discountCodeQuery.data?.ok
-    ? (discountCodeQuery.data.data ?? [])
-    : [];
+  const [reserveServiceModalUsername, setReserveServiceModalUsername] =
+    useState<string | null>(null);
 
   const isPishgamanMobile = user?.serviceType === "wifiMobilePishgaman";
-  const reserveCount = user?.reserveServiceStatus
-    ? (user?.reserveServices?.length ?? 0)
-    : 0;
-  const hasDiscountCodes = discountCodeList.length > 0;
 
   return (
-    <main className="mx-auto flex flex-1 w-full flex-col gap-2 p-2">
+    <main className="mx-auto flex w-full min-w-0 shrink-0 flex-col gap-2 p-2">
       {user?.use128kb ? (
         <Alert
           type="warning"
@@ -67,122 +65,64 @@ export default function MobileSubscriptionDetail() {
         }}
       />
 
-      {/* Reserved traffic and IP address */}
-      <div className="grid grid-cols-2 gap-2">
-        <div className="min-w-0">
-          {credit ? (
-            <Card size="small" className="h-full min-h-[76px]">
-              <div className="flex items-center gap-1.5">
-                <BatteryFull size={21} strokeWidth={1.5} />
-                <span className="text-xs">ترافیک رزرو</span>
-              </div>
-
-              <div className="mt-2 text-center text-sm font-medium">
-                {credit.deposit ? (
-                  <>
-                    {Math.round(
-                      Number.parseInt(String(credit.deposit), 10) / 1024,
-                    )}{" "}
-                    <small className="text-xs font-normal">گیگابایت</small>
-                  </>
-                ) : (
-                  "ندارد"
-                )}
-              </div>
-            </Card>
-          ) : (
-            <Skeleton.Button
-              active
-              block
-              size="large"
-              className="!h-[76px] !w-full"
-            />
+      {/* Service gadgets */}
+      {user && (
+        <section
+          key={user.netAccUsername}
+          dir="rtl"
+          aria-label="امکانات سرویس"
+          tabIndex={0}
+          className="scrollbar-hide flex w-full min-w-0 flex-nowrap items-start gap-3 overflow-x-auto overscroll-x-contain  motion-safe:scroll-smooth [-webkit-overflow-scrolling:touch] [&>*]:w-32 [&>*]:shrink-0"
+        >
+          {!isPishgamanMobile && (
+            <>
+              <ReserveServiceGaget user={user} />
+              <ReserveTrafficGaget
+                user={user}
+                credit={credit}
+                isLoading={userCreditQuery.isPending}
+                error={userCreditQuery.error}
+              />
+              <SparklerGaget
+                user={user}
+                credit={credit}
+                isLoading={userCreditQuery.isPending}
+                error={userCreditQuery.error}
+              />
+              <StaticIpGaget user={user} />
+              <FreeNightGaget user={user} />
+            </>
           )}
-        </div>
-
-        <div className="min-w-0">
-          {user ? (
-            <Badge.Ribbon
-              text={user.onlineStatus ? "آنلاین" : "آفلاین"}
-              color={user.onlineStatus ? "cyan" : "#ef9a9a"}
-              className="text-xs"
-            >
-              <Card size="small" className="h-full min-h-[76px]">
-                <div className="flex items-center gap-1.5">
-                  <Globe size={21} strokeWidth={1.5} />
-                  <span className="text-xs">آی پی شما</span>
-                </div>
-
-                <p
-                  dir="ltr"
-                  className="mt-2 break-all text-center text-sm font-medium"
-                >
-                  {user.remoteIp || "-"}
-                </p>
-              </Card>
-            </Badge.Ribbon>
-          ) : (
-            <Skeleton.Button
-              active
-              block
-              size="large"
-              className="!h-[76px] !w-full"
-            />
-          )}
-        </div>
-      </div>
-
-      {/* Reservation and discount actions */}
-      {!isPishgamanMobile && (
-        <div className="grid grid-cols-2 gap-2">
-          <Badge
-            count={reserveCount}
-            showZero={false}
-            offset={[7, 5]}
-            color="gold"
-            className="w-full"
-          >
-            <Link
-              href="/activeReserve?key=1"
-              className="block w-full"
-              aria-disabled={!user?.reserveServiceStatus}
-              tabIndex={user?.reserveServiceStatus ? undefined : -1}
-              onClick={(event) => {
-                if (!user?.reserveServiceStatus) event.preventDefault();
-              }}
-            >
-              <Button
-                block
-                disabled={!user?.reserveServiceStatus}
-                size="large"
-                className="!text-xs !font-medium"
-              >
-                فعالسازی سرویس رزرو
-              </Button>
-            </Link>
-          </Badge>
-
-          <Badge
-            count={discountCodeList.length}
-            showZero={false}
-            offset={[7, 5]}
-            color="gold"
-            className="w-full"
-          >
-            <Button
-              block
-              disabled={!hasDiscountCodes}
-              size="large"
-              className="!text-xs !font-medium"
-              onClick={() => setIsDiscountModalOpen(true)}
-            >
-              کدهای تخفیف
-            </Button>
-          </Badge>
-        </div>
+          <BandWidthGaget user={user} />
+        </section>
       )}
 
-      <Card size="small">DailyUsage</Card>
+      {user && (
+        <Card
+          size="small"
+          title="مصرف روزانه (30 روز اخیر)"
+          className="min-w-0"
+        >
+          <DailyUsage
+            key={username}
+            username={username}
+            customerServiceType={user.customerServiceType}
+          />
+        </Card>
+      )}
+
+      {user && (
+        <Modal
+          open={reserveServiceModalUsername === username}
+          title="فعالسازی سرویس رزرو"
+          footer={null}
+          centered
+          onCancel={() => setReserveServiceModalUsername(null)}
+          destroyOnHidden
+        >
+          <ServiceReserve key={username} user={user} />
+        </Modal>
+      )}
 
       <Modal
         open={isDiscountModalOpen}

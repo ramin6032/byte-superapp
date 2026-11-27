@@ -75,6 +75,7 @@ export type UserInfoResponse = {
   netAccPassword: string;
   ignoreNotification: string;
   use128kb: number;
+  tciID: number;
 };
 
 /**

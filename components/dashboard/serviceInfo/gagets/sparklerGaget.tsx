@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Modal } from "antd";
 import { Rocket } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { getPackageHref } from "../../packages/packageRoutes";
 import { useUserSparklerInfo } from "@/hooks/useUserSparklerInfo";
 import SparklerReserve from "../../operations/reserveServices/sparkler";
 import SparklerInformation from "../../operations/info/sparkler";
@@ -15,7 +16,7 @@ import Gaget, {
   type CreditGagetProps,
   type UserGagetProps,
 } from "./Gaget";
-import { ModalDecoration, QueryFeedback } from "./GagetModals";
+import { QueryFeedback } from "./GagetModals";
 
 type SparklerGagetProps = UserGagetProps & CreditGagetProps;
 
@@ -81,17 +82,18 @@ export default function SparklerGaget({
             user.serviceType !== "wifiMobilePishgaman" &&
             !user.isExpired
           )
-            router.push("/sparkler");
+            router.push(getPackageHref(user.netAccUsername, "sparkler"));
         }}
         disabled={user.serviceType === "wifiMobilePishgaman" || user.isExpired}
         format={
           !hasActive && hasReserve ? (
-            <span className="mx-auto flex size-[50px] items-center justify-center rounded-full bg-[#E3F2FD] text-lg font-medium text-[#0D47A1]">
+            <span className="mx-auto flex size-[50px] items-center justify-center rounded-full  text-lg font-medium bg-[#e3f2fd] text-[#1565c0]">
               {value}
             </span>
           ) : undefined
         }
         buttonLabel="خرید فشفشه"
+        link={getPackageHref(user.netAccUsername, "sparkler")}
       />
       <Modal
         open={openModal}

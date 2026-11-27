@@ -33,11 +33,11 @@ export default async function AdslPage() {
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <UserSession forceValidation={forceValidation}>
-        <div className="min-h-dvh h-dvh bg-[#F3F7FE] ">
-          <div className="w-full max-w-xl h-full flex flex-col gap-3 justify-between mx-auto p-1">
+        <div className="h-dvh overflow-hidden bg-[#F3F7FE]">
+          <div className="mx-auto flex h-full min-h-0 w-full max-w-xl flex-col gap-3 p-1">
             <Header title="اشتراک های من" />
 
-            <main className="w-full flex-1 mx-auto  p-2 space-y-4 overflow-y-auto overflow-x-hidden">
+            <main className="mx-auto min-h-0 w-full flex-1 space-y-4 overflow-y-auto overflow-x-hidden p-2">
               <SubscriptionSelector />
             </main>
             {/* Bottom Navigation */}

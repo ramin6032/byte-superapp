@@ -27,11 +27,12 @@ export default async function SubscriptionDetailPage({
     <HydrationBoundary state={dehydrate(queryClient)}>
       <UserSession forceValidation={forceValidation}>
         <SetActiveService username={username}>
-          <div className="min-h-dvh h-dvh bg-[#F3F7FE] ">
-            <div className="w-full h-full flex flex-col gap-3 justify-between mx-auto p-1">
+          <div className="h-dvh overflow-hidden bg-[#F3F7FE]">
+            <div className="mx-auto flex h-full min-h-0 w-full flex-col gap-3 p-1">
               <Header title={username} />
-
-              <SubscriptionDetail />
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden">
+                <SubscriptionDetail />
+              </div>
               <Navbar />
             </div>
           </div>

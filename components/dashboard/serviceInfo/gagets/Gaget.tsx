@@ -16,6 +16,7 @@ import {
   strokeWidth,
   trailColor,
 } from "@/lib/constants";
+import Link from "next/link";
 
 export type UserGagetProps = { user: UserInfoResponse };
 
@@ -44,6 +45,7 @@ type GagetProps = {
   format?: ReactNode;
   buttonLabel: string;
   disabled?: boolean;
+  link: string;
 };
 
 export const numberFormat = new Intl.NumberFormat("fa-IR", {
@@ -107,6 +109,7 @@ export default function Gaget({
   format,
   buttonLabel,
   disabled,
+  link,
 }: GagetProps) {
   const progress = Number.isFinite(percent)
     ? Math.min(100, Math.max(0, percent))
@@ -114,87 +117,89 @@ export default function Gaget({
   const Container = onClick ? "button" : "div";
 
   return (
-    <Container
-      {...(onClick
-        ? { type: "button" as const, onClick, disabled: isLoading }
-        : {})}
-      aria-haspopup={onClick && opensDialog ? "dialog" : undefined}
-      aria-label={[label, value, unit].filter(Boolean).join(" ")}
-      className={`relative mx-auto flex min-w-0 flex-col items-center gap-2 text-center ${onClick ? "cursor-pointer rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1976D2] disabled:cursor-wait" : ""}`}
-    >
-      <span className="text-[13px] font-medium leading-5 text-[#52759F]">
-        {label}
-      </span>
-      <span className="relative inline-flex">
-        {badgeCount !== undefined && badgeCount > 0 && (
-          <Badge
-            count={badgeCount}
-            color="gold"
-            title={numberFormat.format(badgeCount) + " رزرو"}
-            className="!absolute -right-1 -top-1 z-10"
-          />
-        )}
-        {isLoading ? (
-          <span role="status" className="motion-safe:animate-pulse">
-            <span className="sr-only">در حال دریافت {label}</span>
-            <span
-              className="block rounded-full bg-[#E4ECF7]"
-              style={{ width: circleGagetSize, height: circleGagetSize }}
-            />
-          </span>
-        ) : (
-          <Progress
-            type="circle"
-            status="normal"
-            percent={progress}
-            size={circleGagetSize}
-            strokeColor={strokeColor}
-            railColor={trailColor}
-            strokeWidth={active ? activeStrokeWidth : strokeWidth}
-            steps={
-              segmented
-                ? { count: stepsCount, gap: active ? activeGap : gap }
-                : undefined
-            }
-            format={() =>
-              format ?? (
-                <span
-                  className={`text-sm leading-5 ${active ? "font-bold text-[#1565C0]" : "font-medium text-[#52759F]"}`}
-                >
-                  <bdi>{value}</bdi>
-                  {unit && (
-                    <small
-                      className={`${unitBelow ? "mt-1 block" : "ms-1"} text-[10px] font-normal`}
-                    >
-                      {unit}
-                    </small>
-                  )}
-                </span>
-              )
-            }
-          />
-        )}
-        <Icon
-          size={iconSize}
-          strokeWidth={0.75}
-          aria-hidden="true"
-          className="absolute -bottom-1 -left-1 z-10 rounded-full bg-white text-[#1976D2]"
-        />
-      </span>
-      {detail && (
-        <span className="max-w-full break-words text-[11px] leading-5 text-[#52759F]">
-          <bdi>{detail}</bdi>
+    <div className="flex-col items-center gap-2 text-center rounded-2xl border md:border-0 border-[#E4ECF7] bg-white px-2 py-4 ">
+      <Container
+        {...(onClick
+          ? { type: "button" as const, onClick, disabled: isLoading }
+          : {})}
+        aria-haspopup={onClick && opensDialog ? "dialog" : undefined}
+        aria-label={[label, value, unit].filter(Boolean).join(" ")}
+        className={`relative mx-auto flex min-w-0  flex-col items-center gap-2 text-center  ${onClick ? "cursor-pointer rounded-lg transition-opacity  focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1976D2] disabled:cursor-wait" : ""}`}
+      >
+        <span className="text-[12px] md:text-[13px] font-medium leading-5 text-[#52759F]">
+          {label}
         </span>
-      )}
-
-      <button
-        disabled={disabled}
-        type="button"
-        onClick={onClick}
-        className="cursor-pointer shrink-0 mt-4 rounded-lg px-3 py-2 text-white bg-[#0C6FFF] hover:bg-[#0C6FFF]/90 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:bg-gray-200 disabled:text-gray-400"
+        <span className="relative inline-flex">
+          {badgeCount !== undefined && badgeCount > 0 && (
+            <Badge
+              count={badgeCount}
+              color="gold"
+              title={numberFormat.format(badgeCount) + " رزرو"}
+              className="!absolute -right-1 -top-1 z-10"
+            />
+          )}
+          {isLoading ? (
+            <span role="status" className="motion-safe:animate-pulse">
+              <span className="sr-only">در حال دریافت {label}</span>
+              <span
+                className="block rounded-full bg-[#E4ECF7]"
+                style={{ width: circleGagetSize, height: circleGagetSize }}
+              />
+            </span>
+          ) : (
+            <Progress
+              type="circle"
+              status="normal"
+              percent={progress}
+              size={circleGagetSize}
+              strokeColor={strokeColor}
+              railColor={trailColor}
+              strokeWidth={active ? activeStrokeWidth : strokeWidth}
+              steps={
+                segmented
+                  ? { count: stepsCount, gap: active ? activeGap : gap }
+                  : undefined
+              }
+              format={() =>
+                format ?? (
+                  <span
+                    className={`text-sm leading-5 ${active ? "font-bold text-[#1565C0]" : "font-medium text-[#52759F]"}`}
+                  >
+                    <bdi>{value}</bdi>
+                    {unit && (
+                      <small
+                        className={`${unitBelow ? "mt-1 block" : "ms-1"} text-[10px] font-normal`}
+                      >
+                        {unit}
+                      </small>
+                    )}
+                  </span>
+                )
+              }
+            />
+          )}
+          <Icon
+            size={iconSize}
+            strokeWidth={0.75}
+            aria-hidden="true"
+            className="absolute -bottom-1 -left-1 z-50 rounded-full bg-white text-gray-500"
+          />
+        </span>
+        {detail && (
+          <span className="max-w-full break-words text-[11px] leading-5 text-[#52759F]">
+            <bdi>{detail}</bdi>
+          </span>
+        )}
+      </Container>
+      <Link
+        href={link}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : undefined}
+        onClick={(event) => { if (disabled) event.preventDefault(); }}
+        className={`mt-4 inline-flex shrink-0 items-center justify-center rounded-lg px-3 py-1 text-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 ${disabled ? "cursor-not-allowed bg-gray-200 text-gray-400" : "cursor-pointer bg-[#0C6FFF] text-white hover:bg-[#0C6FFF]/90"}`}
       >
         {buttonLabel}
-      </button>
-    </Container>
+      </Link>
+    </div>
   );
 }

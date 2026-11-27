@@ -2,6 +2,7 @@
 
 import { Gauge } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { getPackageHref } from "../../packages/packageRoutes";
 import Gaget, {
   numberFormat,
   numericValue,
@@ -21,10 +22,11 @@ export default function BandWidthGaget({ user }: UserGagetProps) {
       unit={bandwidth === null ? undefined : "Mb/s"}
       onClick={() => {
         if (user.serviceType !== "wifiMobilePishgaman" && !user.isExpired)
-          router.push("/bandwidthUpgrade");
+          router.push(getPackageHref(user.netAccUsername, "bandwidth"));
       }}
       buttonLabel="ارتقای سرعت"
       disabled={user.isExpired || user.serviceType === "wifiMobilePishgaman"}
+      link={getPackageHref(user.netAccUsername, "bandwidth")}
     />
   );
 }

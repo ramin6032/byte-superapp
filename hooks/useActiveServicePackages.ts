@@ -3,10 +3,27 @@
 import { useQuery } from "@tanstack/react-query";
 import { getActiveServicePackages } from "@/actions/servicePackages";
 
-export function useActiveServicePackages(typeOfSale: string, serviceType: string, providerID: string) {
+export function useActiveServicePackages(
+  intUserId: string,
+  typeOfSale: string,
+  serviceType: string,
+  providerID: string,
+) {
   return useQuery({
-    queryKey: ["activeServicePackages", typeOfSale, serviceType, providerID],
-    queryFn: () => getActiveServicePackages(typeOfSale, serviceType, providerID),
-    enabled: Boolean(typeOfSale && serviceType && providerID),
+    queryKey: [
+      "activeServicePackages",
+      intUserId,
+      typeOfSale,
+      serviceType,
+      providerID,
+    ],
+    queryFn: () =>
+      getActiveServicePackages(
+        parseInt(intUserId),
+        typeOfSale,
+        serviceType,
+        providerID,
+      ),
+    enabled: Boolean(intUserId && typeOfSale && serviceType && providerID),
   });
 }

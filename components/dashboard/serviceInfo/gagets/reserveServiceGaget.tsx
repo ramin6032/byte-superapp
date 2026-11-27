@@ -5,6 +5,7 @@ import { Modal } from "antd";
 import { CircleUserRound, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import ServiceReserve from "../../operations/reserveServices/service";
+import { getPackageHref } from "../../packages/packageRoutes";
 import Gaget, {
   numberFormat,
   reserveCount,
@@ -35,17 +36,18 @@ export default function ReserveServiceGaget({ user }: UserGagetProps) {
         onClick={() => {
           if (user.reserveServiceStatus) setOpenModal(true);
           else if (user.serviceType !== "wifiMobilePishgaman")
-            router.push("/service");
+            router.push(getPackageHref(user.netAccUsername, "service"));
         }}
         disabled={user.serviceType === "wifiMobilePishgaman"}
         format={
           user.reserveServiceStatus && count !== undefined ? (
-            <span className="mx-auto flex size-[50px] items-center justify-center rounded-full bg-[#E3F2FD] text-lg font-medium text-[#0D47A1]">
+            <span className="mx-auto flex size-[50px] items-center justify-center rounded-full  text-lg font-medium bg-[#e3f2fd] text-[#1565c0]">
               {value}
             </span>
           ) : undefined
         }
         buttonLabel="تمدید سرویس"
+        link={getPackageHref(user.netAccUsername, "service")}
       />
       <Modal
         open={openModal}
