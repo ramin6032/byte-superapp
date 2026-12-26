@@ -18,8 +18,51 @@ import type {
   ActiveServicePackageResponse,
   PackageRecord,
 } from "@/actions/servicePackages";
+import type { LoyaltyDiscountInfo } from "@/actions/loyaltyDiscountAction";
+
+function findLoyaltyDiscount(
+  pkg: PackageRecord,
+  loyaltyList: LoyaltyDiscountInfo[],
+): LoyaltyDiscountInfo | null {
+  for (const loyal of loyaltyList) {
+    if (loyal.saleType !== ",108," && loyal.saleType !== ",144,") continue;
+    let isDiscountForThisPackage = false;
+    if (loyal.packageCategories === ",all,") {
+      isDiscountForThisPackage = true;
+    } else {
+      for (const cat of loyal.packageCategories.split(",")) {
+        if (String(pkg.serviceCategory ?? "").includes(cat)) {
+          isDiscountForThisPackage = true;
+        }
+      }
+    }
+    if (!isDiscountForThisPackage) continue;
+    let isDiscountForThisSale = false;
+    if (loyal.salePackages === ",all,") {
+      isDiscountForThisSale = true;
+    } else {
+      for (const sp of loyal.salePackages.split(",")) {
+        if (String(pkg.ID) === sp) isDiscountForThisSale = true;
+      }
+    }
+    if (isDiscountForThisPackage && isDiscountForThisSale) return loyal;
+  }
+  return null;
+}
+
+function priceAfterDiscount(
+  price: number,
+  loyal: LoyaltyDiscountInfo,
+): number {
+  const discountPercent = Number(loyal.discountPercent);
+  const maxOffer = Number(loyal.maxOffer);
+  return (price * discountPercent) / 100 > maxOffer
+    ? price - maxOffer
+    : (price * (100 - discountPercent)) / 100;
+}
 import { useOpinionServicePackages } from "@/hooks/useOpinionServicePackages";
 import { useExpireUserServicePackages } from "@/hooks/useExpireUserServicePackages";
+import { useUserLoyalityDiscountInfo } from "@/hooks/useUserLoyalityDiscountInfo";
 
 type ServicePackagesProps = {
   user: UserInfoResponse;
@@ -170,6 +213,18 @@ export default function ServicePackages({
     user.providerID,
   );
 
+  //تخفیف لحظه ای
+  const nationalCode =
+    String(user.personType) === "1" ? user.nationalCode : user.companyNationalID;
+
+  const loyaltyQuery = useUserLoyalityDiscountInfo({
+    nationalCode: nationalCode ?? "",
+    serviceType: user.serviceType,
+    intUserID: Number(user.intUserID),
+  });
+
+  const loyaltyList = (loyaltyQuery.data?.ok ? loyaltyQuery.data.data : null) ?? [];
+
   const activePackages = activeServiceQuery.data?.ok
     ? filterPackages(user, activeServiceQuery.data.data || [])
     : [];
@@ -220,9 +275,14 @@ export default function ServicePackages({
             }
             user={user}
             username={username}
+            loyaltyList={loyaltyList}
           />
         ),
       }))}
+      centered={
+        user.serviceType === "wirelessPishgaman" ||
+        user.serviceType === "adslPishgaman"
+      }
     />
   );
 }
@@ -232,9 +292,11 @@ function ServicePackageGroup({
   records,
   user,
   username,
+  loyaltyList,
 }: ServicePackagesProps & {
   query: ReturnType<typeof useActiveServicePackages>;
   records: PackageRecord[];
+  loyaltyList: LoyaltyDiscountInfo[];
 }) {
   const [duration, setDuration] = useState("all");
   const durations = [
@@ -251,14 +313,17 @@ function ServicePackageGroup({
         activeDuration === "all" ||
         String(packageNumber(item.validityTime)) === activeDuration,
     )
-    .map((item, index) => ({
-      id: String(item.ID ?? index),
-      title: packageText(
-        item.title,
-        `سرویس ${packageMeasure(item.bandWidth, "مگابیت", 1024)}`,
-      ),
-      price: packageNumber(item.price),
-      originalPrice: packageNumber(item.showPrice),
+    .map((item, index) => {
+      const loyal = findLoyaltyDiscount(item, loyaltyList);
+      const priceAmount = packageNumber(item.price) ?? 0;
+      return {
+        id: String(item.ID ?? index),
+        title: packageText(
+          item.title,
+          `سرویس ${packageMeasure(item.bandWidth, "مگابیت", 1024)}`,
+        ),
+        price: loyal ? priceAfterDiscount(priceAmount, loyal) : priceAmount,
+        originalPrice: loyal ? priceAmount : packageNumber(item.showPrice),
       payment: getPackagePayment("service", user, item),
       details: [
         { label: "مدت سرویس", value: packageMeasure(item.validityTime, "ماه") },
@@ -288,11 +353,13 @@ function ServicePackageGroup({
       badges: [
         ...(packageFlag(item.isOffer) ? ["پیشنهادی"] : []),
         ...(packageFlag(item.isForFestival) ? ["جشنواره"] : []),
+        ...(loyal ? [`${loyal.discountPercent}% تخفیف`] : []),
         ...(packageFlag(item.isActiveDiscountCode)
           ? ["امکان استفاده از کد تخفیف"]
           : []),
       ],
-    }));
+      };
+    });
 
   return (
     <PackageCatalog

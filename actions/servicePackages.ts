@@ -31,6 +31,18 @@ export type PackageRecord = {
   isForUserExpire: boolean;
   offerPriority: number;
   isForFestival: string | boolean;
+  extraGigAmount?: string;
+  extraGigTitle?: string;
+  extraGigPriceAmount?: string;
+  freeGigAmount?: string;
+  buyLimitation?: string;
+  packageLimitation?: string;
+  discountCode?: string;
+  code?: string;
+  discountPrice?: string;
+  discountCodeID?: string;
+  discountTblID?: string;
+  minPrice?: string;
 };
 
 export type ActiveServicePackageResponse = PackageRecord[];

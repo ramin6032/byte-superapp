@@ -195,8 +195,10 @@ export default function Gaget({
         href={link}
         aria-disabled={disabled || undefined}
         tabIndex={disabled ? -1 : undefined}
-        onClick={(event) => { if (disabled) event.preventDefault(); }}
-        className={`mt-4 inline-flex shrink-0 items-center justify-center rounded-lg px-3 py-1 text-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 ${disabled ? "cursor-not-allowed bg-gray-200 text-gray-400" : "cursor-pointer bg-[#0C6FFF] text-white hover:bg-[#0C6FFF]/90"}`}
+        onClick={(event) => {
+          if (disabled) event.preventDefault();
+        }}
+        className={`mt-4  inline-flex shrink-0 items-center justify-center rounded-lg px-3 py-1 text-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 ${disabled ? "cursor-not-allowed bg-gray-200 text-gray-400" : "cursor-pointer bg-[#0C6FFF]! text-white! hover:bg-[#0C6FFF]/90"}`}
       >
         {buttonLabel}
       </Link>

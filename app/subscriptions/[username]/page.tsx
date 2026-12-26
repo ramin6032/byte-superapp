@@ -8,6 +8,7 @@ import SubscriptionDetail from "@/components/dashboard/SubscriptionDetail/MainSu
 import { Header } from "@/components/Header/Header";
 import SetActiveService from "@/components/dashboard/SetActiveService";
 import { Navbar } from "@/components/HomePage/Navbar/Navbar";
+import Popup from "@/components/dashboard/popup/popup";
 
 export default async function SubscriptionDetailPage({
   params,
@@ -36,6 +37,8 @@ export default async function SubscriptionDetailPage({
               <Navbar />
             </div>
           </div>
+
+          <Popup />
         </SetActiveService>
       </UserSession>
     </HydrationBoundary>

@@ -26,26 +26,28 @@ export type ActiveTrafficPackageResponse = {
   packageLimitation: boolean;
 };
 
+export type GetActiveTrafficPackagesParams = {
+  serviceType: string;
+  intUserID: string;
+  providerID: string;
+};
+
 /**
  * دریافت بسته‌های ترافیک فعال برای کاربر.
  *
- * @param serviceType - نوع سرویس (مثلاً wirelessPishgaman)
- * @param intUserID - شناسه عددی کاربر
- * @param providerID - شناسه ارائه‌دهنده
+ * @param params - پارامترهای درخواست بسته‌های ترافیک
  * @returns نتیجه دریافت بسته‌های ترافیک
  */
 export async function getActiveTrafficPackages(
-  serviceType: string,
-  intUserID: string,
-  providerID: string,
+  params: GetActiveTrafficPackagesParams,
 ): Promise<ServerActionResponse<ActiveTrafficPackageResponse[] | null>> {
   try {
     const api = await callCrmApi<ActiveTrafficPackageResponse[]>(
       "getActiveTrafficPackages",
       {
-        serviceType,
-        intUserID,
-        providerID,
+        serviceType: params.serviceType,
+        intUserID: params.intUserID,
+        providerID: params.providerID,
       },
     );
 
@@ -62,7 +64,7 @@ export async function getActiveTrafficPackages(
       message: error instanceof Error ? error.message : String(error),
       source: "trafficPackages.getActiveTrafficPackages",
       stack: error instanceof Error ? error.stack : undefined,
-      extra: { serviceType, intUserID, providerID },
+      extra: params,
     });
 
     if (isFetchError(error))
